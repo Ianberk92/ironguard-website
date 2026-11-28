@@ -188,7 +188,12 @@ html:not(.nav-js) .nav-item:hover .nav-dd, html:not(.nav-js) .nav-item:focus-wit
 .nav-dd.cols li.all { grid-column: 1 / -1; grid-row: 6; }
 
 /* ---------- Sections ---------- */
-section { padding: clamp(80px, 9vw, 128px) 0; position: relative; }
+section { padding: clamp(64px, 7vw, 104px) 0; position: relative; }
+/* Two sections in a row on the same background read as one block: do not double the gap. */
+section:not(.tint):not(.on-dark):not(.hero):not(.local):not(.article-hero) + section:not(.tint):not(.on-dark):not(.hero):not(.local):not(.article-hero),
+section.tint:not(.article-hero) + section.tint,
+section.on-dark:not(.hero) + section.on-dark { padding-top: 0; }
+.section-head:has(+ .proof-strip) { margin-bottom: 0; }
 .on-dark { background: var(--carbon); color: #C9D1DA; }
 .on-dark h2, .on-dark h3, .on-dark h4 { color: #fff; }
 .tint { background: var(--cloud); }
