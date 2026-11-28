@@ -70,7 +70,7 @@ service. AI governance is a core offering.
 - [Building an IT Budget That Holds](/insights/small-business-it-budget.html)
 - [Ticket Closed, Problem Still Open](/insights/ticket-closed-problem-not-solved.html)
 
-## Case studies (anonymized)
+## Case studies
 - [Case Study: Multi-Site IT & Network Infrastructure](/case-studies/one-design-every-site.html)
 - [Case Study: Owned IT for a Multi-Site Company](/case-studies/owned-it-for-scaling-multi-site-company.html)
 - [Case Study: Security Baseline & AI Governance](/case-studies/security-baseline-at-scaleup-speed.html)
