@@ -80,6 +80,14 @@ service. AI governance is a core offering.
 - [Modernizing Construction Company IT](/case-studies/construction-it-from-the-inside.html)
 - [Automating Accounting Software Updates](/case-studies/tax-software-updates-automated.html)
 - [Containing a Cloud Account Compromise](/case-studies/containing-a-saas-account-compromise.html)
+- [Renewable Energy IT Infrastructure](/case-studies/renewable-energy-it-infrastructure.html)
+- [Security for Distributed Engineers](/case-studies/security-for-distributed-engineers.html)
+- [Standard Engineering Workstations](/case-studies/engineering-workstations-standardized.html)
+- [From Ticket Queue to Automated IT](/case-studies/from-ticket-queue-to-automated-operations.html)
+- [A Technology Foundation for Growth](/case-studies/technology-foundation-for-fast-growth.html)
+- [Co-Managed IT With an Internal Team](/case-studies/co-managed-it-alongside-internal-team.html)
+- [Identity and Contractor Access](/case-studies/contractor-access-governance.html)
+- [IT for International Expansion](/case-studies/it-for-international-expansion.html)
 
 ## Free resources
 - [IT Resources: Scorecard, Checklists & Guides](/resources.html)
