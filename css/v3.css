@@ -8,6 +8,8 @@
   --iron: #2E4358;
   --iron-2: #1B2B3D;
   --forge: #E4572E;
+  --forge-btn: #C9461F; /* button fill: white text passes 4.5:1 */
+  --forge-btn-2: #B33D1A;
   --forge-2: #FF7A4D;
   --ember: #A93817;
   --amber: #F5A524;
@@ -71,8 +73,8 @@ p { margin: 0 0 1em; }
   cursor: pointer; transition: transform .25s var(--ease), background .2s, color .2s, border-color .2s, box-shadow .25s; white-space: nowrap;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn-primary { background: var(--forge); color: #fff; border-color: var(--forge); box-shadow: 0 10px 24px -10px rgba(228,87,46,.7); }
-.btn-primary:hover { background: var(--forge-2); border-color: var(--forge-2); box-shadow: 0 16px 30px -10px rgba(228,87,46,.75); }
+.btn-primary { background: var(--forge-btn); color: #fff; border-color: var(--forge-btn); box-shadow: 0 10px 24px -10px rgba(228,87,46,.7); }
+.btn-primary:hover { background: var(--forge-btn-2); border-color: var(--forge-btn-2); box-shadow: 0 16px 30px -10px rgba(228,87,46,.75); }
 .btn-dark { background: var(--carbon); color: #fff; border-color: var(--carbon); }
 .btn-dark:hover { background: var(--iron); border-color: var(--iron); }
 .btn-ghost { background: transparent; color: var(--carbon); border-color: #CBD2DA; }
@@ -227,7 +229,6 @@ section { padding: clamp(80px, 9vw, 128px) 0; position: relative; }
 .hero .lede { margin-bottom: 36px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 36px; }
 .hero-note { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #8E9AA8; }
-.hero-note .stars { color: var(--amber); letter-spacing: 1px; font-size: 13px; }
 .hero-note strong { color: #fff; font-weight: 600; }
 
 /* Hero visual: bracket glyph + layered glass cards */
@@ -256,7 +257,6 @@ section { padding: clamp(80px, 9vw, 128px) 0; position: relative; }
 .card-glass .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .card-glass .chip { font: 500 12.5px/1 var(--font-body); padding: 8px 11px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); }
 .card-glass .big { font: 700 34px/1 var(--font-head); color: #fff; display: flex; align-items: baseline; gap: 10px; }
-.card-glass .big .stars { color: var(--amber); font-size: 16px; letter-spacing: 1px; }
 .card-glass .sub { font-size: 13px; color: #9FB0C2; margin: 8px 0 0; }
 @media (min-width: 1000px) { .hero-grid { grid-template-columns: 1.05fr .95fr; gap: 40px; } .hero-visual { justify-self: end; } }
 @media (max-width: 999px) { .hero { min-height: 0; padding-top: 120px; } .hero-visual { height: 520px; max-width: 520px; } .hero-visual .glyph { width: 360px; height: 360px; } }
@@ -287,25 +287,6 @@ section { padding: clamp(80px, 9vw, 128px) 0; position: relative; }
 .marquee span::after { content: ""; width: 6px; height: 6px; background: var(--forge); transform: rotate(45deg); }
 @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-/* ---------- Reviews ---------- */
-.reviews { display: grid; gap: 22px; }
-.review {
-  background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 32px; display: flex; flex-direction: column; gap: 18px;
-  transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; position: relative;
-}
-.review:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: transparent; }
-.review .top { display: flex; align-items: center; justify-content: space-between; }
-.review .stars { color: var(--amber); letter-spacing: 2px; font-size: 15px; }
-.review .g { width: 28px; height: 28px; }
-.review blockquote { margin: 0; font: 500 19px/1.5 var(--font-body); color: var(--carbon); flex: 1; }
-.review cite { font-style: normal; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--steel); }
-.review cite .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--font-head); color: #fff; background: linear-gradient(135deg, var(--iron), var(--carbon)); }
-.review cite strong { color: var(--ink); font-weight: 600; display: block; }
-.review.feature { background: var(--carbon); border-color: var(--carbon); color: #C9D1DA; }
-.review.feature blockquote { color: #fff; }
-.review.feature cite strong { color: #fff; }
-.review.feature cite .av { background: var(--forge); }
-@media (min-width: 860px) { .reviews { grid-template-columns: repeat(3, 1fr); } }
 .proof-strip { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; font-size: 14.5px; color: var(--ink-soft); }
 .proof-strip strong { color: var(--carbon); font-weight: 600; }
 

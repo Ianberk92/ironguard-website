@@ -9,7 +9,7 @@ someone who has been the IT department: its founder spent a decade leading IT in
 and construction companies, and Ironguard today runs the whole IT function for a multi-site
 company with offices, labs, warehouses and field sites in several states. What it offers: one
 written standard for every site (new sites launch on a dated checklist; cutovers have rollback
-plans), ownership in writing (a named owner, 26 written operating procedures, exclusions in
+plans), ownership in writing (a named owner, written operating procedures, exclusions in
 writing, client-owned credentials and accounts, a 90-day start then month to month on 60 days'
 notice, same-day offboarding), and fast, senior response (a median first response of about 8 minutes (November 2026)).
 
@@ -54,6 +54,40 @@ service. AI governance is a core offering.
 - [Insights (executive IT guidance)](/insights.html)
 - [IT Ownership Scorecard](/scorecard.html)
 - [Contact](/contact.html)
+
+## Insights articles
+- [Before You Cancel a Cloud Service](/insights/before-you-cancel-a-cloud-service.html)
+- [When to Replace Business Computers](/insights/business-computer-replacement.html)
+- [The Real Cost of a Cheap Laptop](/insights/cheapest-laptop-lifecycle.html)
+- [Why Employees Shouldn't Have Admin Rights](/insights/employee-admin-rights.html)
+- [Guest Wi-Fi Should Be Its Own Network](/insights/guest-wifi-separate-network.html)
+- [New Office, Same IT Standard](/insights/new-office-technology-island.html)
+- [IT Timeline for Opening a New Office or Job Site](/insights/new-site-it-timeline.html)
+- [Onboarding Problems Are Ownership Problems](/insights/onboarding-ownership-problem.html)
+- [You Need One IT Operating Model](/insights/one-operating-model.html)
+- [Personal Devices for Work: Decide Before Yes](/insights/personal-devices-for-work.html)
+- [The Security Gap Nobody Owns](/insights/security-gap-someone-else.html)
+- [Building an IT Budget That Holds](/insights/small-business-it-budget.html)
+- [Ticket Closed, Problem Still Open](/insights/ticket-closed-problem-not-solved.html)
+
+## Case studies (anonymized)
+- [Case Study: Multi-Site IT & Network Infrastructure](/case-studies/one-design-every-site.html)
+- [Case Study: Owned IT for a Multi-Site Company](/case-studies/owned-it-for-scaling-multi-site-company.html)
+- [Case Study: Security Baseline & AI Governance](/case-studies/security-baseline-at-scaleup-speed.html)
+
+## Free resources
+- [IT Resources: Scorecard, Checklists & Guides](/resources.html)
+- [The Executive IT Ownership Checklist](/lead-magnet/executive-it-ownership-checklist.html)
+- [IT After the Raise: Life Sciences Checklist](/lead-magnet/it-after-the-raise.html)
+- [New-Site IT Launch Checklist](/lead-magnet/new-site-it-launch-checklist.html)
+- [Where CMMC Stands Now: A Plain-English Update](/lead-magnet/where-cmmc-stands-now.html)
+
+## Company
+- [About Ironguard IT | Managed IT Company in Carlsbad, CA](/about.html)
+- [IT by Industry: Nine Sectors We Support](/industries.html)
+- [Client Support](/client-support.html)
+- [Privacy Policy](/privacy.html)
+- [Terms of Use](/terms.html)
 
 ## Who Ironguard IT is a good fit for
 - Companies of 25 to 500 people, typically 50 to 500, that want one accountable team for all of IT.
