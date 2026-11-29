@@ -629,3 +629,20 @@ h1, h2, h3 { text-wrap: balance; }
 .est-result.est-levels .est-v.est-na { font: 600 14.5px/1.3 var(--font-body); color: var(--steel); letter-spacing: 0; }
 @media (min-width: 560px) { .est-result.est-levels > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; } .est-result.est-levels .est-v { text-align: right; white-space: nowrap; } }
 @media (min-width: 960px) { .tiers { grid-template-columns: repeat(3, 1fr); gap: 22px; } .tier .for { min-height: 3em; } }
+
+/* Very narrow screens (folded phones, about 280px wide) */
+@media (max-width: 340px) {
+  :root { --gutter: 16px; }
+  .brand-name { font-size: 15px; letter-spacing: .05em; }
+  .nav-toggle { font-size: 0; gap: 0; padding: 11px 13px; }
+  h1 { font-size: 31px; }
+  h2 { font-size: 26px; }
+  .scan { display: none; }
+  .diff-item { display: block; }
+  .diff-item .num { margin-bottom: 8px; }
+  .hero-pill { white-space: normal; }
+  .btn { white-space: normal; text-align: center; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid > * { min-width: 0; }
+}
+a[href^="mailto:"] { overflow-wrap: anywhere; }
