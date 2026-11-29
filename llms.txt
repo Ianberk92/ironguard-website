@@ -6,8 +6,8 @@
 
 Positioning: Ironguard IT is the IT department for companies with more than one site, run by
 someone who has been the IT department: its founder spent a decade leading IT inside engineering
-and construction companies, and Ironguard today runs the whole IT function for a multi-site
-company with offices, labs, warehouses and field sites in several states. What it offers: one
+and construction companies, and Ironguard today runs the whole IT function for companies
+with offices, labs, warehouses and field sites in several states. What it offers: one
 written standard for every site (new sites launch on a dated checklist; cutovers have rollback
 plans), ownership in writing (a named owner, written operating procedures, exclusions in
 writing, client-owned credentials and accounts, a 90-day start then month to month on 60 days'
