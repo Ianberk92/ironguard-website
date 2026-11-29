@@ -13,6 +13,10 @@ plans), ownership in writing (a named owner, written operating procedures, exclu
 writing, client-owned credentials and accounts, a 90-day start then month to month on 60 days'
 notice, same-day offboarding), and fast, senior response (a median first response of about 8 minutes (November 2026)).
 
+Service desk figures for the six months to November 2026: more than 1,000 employee requests
+answered, 96% inside the response target, a median first response under 10 minutes, and more
+than 300 people supported in the US and abroad.
+
 Pricing is public, in three levels per user per month: Essentials from $115 (cloud-only
 companies on one site, under 40 people), Managed at $150 to $165 (servers or Azure, several
 sites, field crews) and Managed + Security at $185 to $200 (compliance, insurance or client
