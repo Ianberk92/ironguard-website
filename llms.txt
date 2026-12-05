@@ -1,7 +1,7 @@
 # Ironguard IT
 
 > Managed IT, cybersecurity and infrastructure for growing, multi-site companies
-> (50-500 employees). Based in Carlsbad, California, serving San Diego County and
+> (25 to 500 employees). Based in Carlsbad, California, serving San Diego County and
 > multi-site teams across the United States. Tagline: "IT that takes ownership."
 
 Positioning: Ironguard IT is the IT department for companies with more than one site, run by
