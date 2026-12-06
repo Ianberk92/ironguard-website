@@ -73,6 +73,8 @@ p { margin: 0 0 1em; }
   cursor: pointer; transition: transform .25s var(--ease), background .2s, color .2s, border-color .2s, box-shadow .25s; white-space: nowrap;
 }
 .btn:hover { transform: translateY(-2px); }
+/* Two or more buttons side by side: one row with a real gap, and an even gap when they wrap or stack (never inline margins) */
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .btn-primary { background: var(--forge-btn); color: #fff; border-color: var(--forge-btn); box-shadow: 0 10px 24px -10px rgba(228,87,46,.7); }
 .btn-primary:hover { background: var(--forge-btn-2); border-color: var(--forge-btn-2); box-shadow: 0 16px 30px -10px rgba(228,87,46,.75); }
 .btn-dark { background: var(--carbon); color: #fff; border-color: var(--carbon); }
