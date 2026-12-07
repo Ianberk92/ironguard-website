@@ -199,7 +199,7 @@
           '<p style="color: #ccd3d9;">' + (viaEmailDraft
             ? 'Your email draft is open and ready to send. '
             : 'Your inquiry is in — ') +
-          'A real person reads every inquiry and replies within one business day — no sales queue, no drip campaign.</p>' +
+          'A real person reads every inquiry, and we reply within one business day — no sales queue, no drip campaign.</p>' +
           '<p style="margin-top: 16px;"><a class="btn btn-primary" href="https://bookings.cloud.microsoft/book/IronguardITFreeConsultation@Ironguardit.com/?ismsaljsauthenabled" target="_blank" rel="noopener">Pick a time now &mdash; schedule online</a></p>' +
           '<p style="margin-top: 12px;"><a href="' + prefix + 'thank-you.html" style="color: var(--trust-light);">What happens next &rarr;</a></p>';
         form.setAttribute('aria-live', 'polite');
