@@ -108,7 +108,7 @@ p { margin: 0 0 1em; }
 .site-header.light.scrolled::before { background: rgba(255,255,255,.86); }
 body.menu-open .site-header::before { background: var(--carbon); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 1000 auto; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 1000000 auto; }
 .brand svg { flex: none; }
 .brand-name { font: 700 18px/1 var(--font-head); letter-spacing: .08em; color: #fff; transition: color .3s; }
 .brand-name span { color: var(--forge); }
@@ -137,7 +137,7 @@ body.menu-open .site-header::before { background: var(--carbon); }
 .nav-mobile.open { display: block; }
 .nav-mobile a { display: block; padding: 18px 0; font: 600 24px/1.2 var(--font-head); color: #fff; text-decoration: none; border-bottom: 1px solid var(--line-dark); }
 .nav-mobile a.btn { display: flex; width: 100%; justify-content: center; margin-top: 28px; padding: 18px 24px; border: none; border-radius: 999px; font: 600 17px/1 var(--font-body); }
-@media (min-width: 1000px) { .nav-desktop { display: flex; } .nav-toggle { display: none; } .brand { flex: none; } }
+@media (min-width: 1000px) { .nav-desktop { display: flex; } .nav-toggle { display: none; } .brand { flex: 0 1 auto; } }
 
 /* ---------- Dropdown navigation (desktop) ----------
    Panels are always light (white card, dark text) so they read the same over a dark hero,
