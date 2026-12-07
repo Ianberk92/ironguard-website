@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
 body {
   margin: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.6;
   color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; overflow-x: hidden;
@@ -107,9 +107,10 @@ p { margin: 0 0 1em; }
 .site-header.light.scrolled { border-color: var(--line); box-shadow: 0 10px 30px -20px rgba(11,22,36,.3); }
 .site-header.light.scrolled::before { background: rgba(255,255,255,.86); }
 body.menu-open .site-header::before { background: var(--carbon); }
-.header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-name { font: 700 18px/1 var(--font-head); letter-spacing: .08em; color: #fff; transition: color .3s; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 80px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 1 auto; min-width: 0; }
+.brand svg { flex: none; }
+.brand-name { font: 700 18px/1 var(--font-head); letter-spacing: .08em; color: #fff; transition: color .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-name span { color: var(--forge); }
 .brand svg path { transition: fill .3s; }
 .site-header.light .brand-name { color: var(--carbon); }
@@ -124,8 +125,13 @@ body.menu-open .site-header::before { background: var(--carbon); }
 .nav-desktop .btn { padding: 13px 22px; font-size: 14.5px; margin-left: 8px; }
 .nav-toggle {
   display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.22);
-  border-radius: 999px; padding: 11px 16px; font: 600 13px/1 var(--font-body); letter-spacing: .1em; color: #fff; cursor: pointer; transition: all .3s;
+  border-radius: 999px; padding: 0 16px; font: 600 13px/1 var(--font-body); letter-spacing: .1em; color: #fff; cursor: pointer; transition: all .3s;
+  /* 44px tap target. When text is enlarged and the row is too narrow, the word MENU wraps to a
+     second, hidden line and the icon stays, so the button never leaves the screen. */
+  box-sizing: border-box; height: 44px; min-width: 46px; flex: 0 1000 auto; flex-direction: row-reverse; flex-wrap: wrap;
+  justify-content: center; align-content: flex-start; overflow: hidden;
 }
+.nav-toggle svg { order: -1; flex: none; margin: 13.5px 0; }
 .site-header.light .nav-toggle { color: var(--carbon); border-color: #CBD2DA; background: #fff; }
 .nav-mobile { display: none; position: fixed; inset: 80px 0 0 0; background: var(--carbon); z-index: 59; padding: 24px 0; overflow-y: auto; }
 .nav-mobile.open { display: block; }
@@ -226,6 +232,7 @@ section.on-dark:not(.hero) + section.on-dark { padding-top: 0; }
 @keyframes scan { 0% { top: 8%; } 100% { top: 92%; } }
 .hero .container { position: relative; z-index: 1; flex: 1; }
 .hero-grid { display: grid; gap: 56px; align-items: center; }
+.hero-grid > * { min-width: 0; }
 .hero-pill {
   display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 999px;
   border: 1px solid var(--line-dark); background: rgba(255,255,255,.04); font: 500 13px/1 var(--font-body); color: #C9D1DA; margin-bottom: 28px;
@@ -320,11 +327,12 @@ section.on-dark:not(.hero) + section.on-dark { padding-top: 0; }
 /* ---------- Difference (dark) ---------- */
 .diff { background: radial-gradient(1200px 600px at 80% 0%, rgba(44,95,138,.25), transparent 60%), var(--carbon); }
 .diff-grid { display: grid; gap: 0; border-top: 1px solid var(--line-dark); }
-.diff-item { display: grid; grid-template-columns: 96px 1fr; gap: 20px; padding: 36px 0; border-bottom: 1px solid var(--line-dark); align-items: start; }
+.diff-item { display: grid; grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); gap: 20px; padding: 36px 0; border-bottom: 1px solid var(--line-dark); align-items: start; }
 .diff-item .num { font: 700 64px/1 var(--font-head); -webkit-text-stroke: 1.5px rgba(255,255,255,.35); color: transparent; letter-spacing: -0.03em; transition: color .3s, -webkit-text-stroke .3s; }
 .diff-item:hover .num { color: var(--forge); -webkit-text-stroke: 1.5px var(--forge); }
 .diff-item h3 { color: #fff; margin-bottom: 10px; font-size: 24px; }
 .diff-item p { margin: 0; color: #B9C3CE; max-width: 52ch; }
+.diff-item h3, .diff-item p { overflow-wrap: break-word; }
 @media (min-width: 900px) { .diff-grid { grid-template-columns: 1fr 1fr; column-gap: 72px; } }
 
 /* ---------- Founder ---------- */
@@ -552,7 +560,7 @@ form#plan-form p { color: #C9D1DA !important; }
 .hero-micro { font-size: 14.5px; color: #8E9AA8; margin: -22px 0 26px; max-width: 48ch; }
 .situations { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: -24px 0 40px; }
 .sit-label { font: 600 13px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--steel); margin-right: 6px; }
-.situations a { font: 500 14px/1.3 var(--font-body); color: var(--carbon); text-decoration: none; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .2s, background .2s, color .2s, transform .2s var(--ease); }
+.situations a { font: 500 14px/1.3 var(--font-body); color: var(--carbon); text-decoration: none; padding: 10px 16px; display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .2s, background .2s, color .2s, transform .2s var(--ease); }
 .situations a:hover { border-color: var(--carbon); background: var(--carbon); color: #fff; transform: translateY(-2px); }
 .form-proof { margin: 0 0 20px; padding: 12px 14px; border-radius: 10px; background: rgba(228,87,46,.12); border: 1px solid rgba(228,87,46,.25); font-size: 14px; color: #FFD3B8 !important; }
 
@@ -636,7 +644,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 340px) {
   :root { --gutter: 16px; }
   .brand-name { font-size: 15px; letter-spacing: .05em; }
-  .nav-toggle { font-size: 0; gap: 0; padding: 11px 13px; }
+  .nav-toggle { font-size: 0; gap: 0; padding: 0 13px; }
   h1 { font-size: 31px; }
   h2 { font-size: 26px; }
   .scan { display: none; }
