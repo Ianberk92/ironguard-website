@@ -74,6 +74,9 @@
       track('email_click', { href: href });
     } else if (href.indexOf('tel:') === 0) {
       track('phone_click', { href: href });
+    } else if (a.closest('.proof-links')) {
+      /* Case-study links beside pricing and the contact form (GA4 only). */
+      track('proof_click', { label: ((a.querySelector('.tag') || a).textContent || '').trim(), href: href });
     }
   });
 
