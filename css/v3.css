@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 112px; }
 body {
   margin: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.6;
   color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; overflow-x: hidden;
@@ -107,10 +107,10 @@ p { margin: 0 0 1em; }
 .site-header.light.scrolled { border-color: var(--line); box-shadow: 0 10px 30px -20px rgba(11,22,36,.3); }
 .site-header.light.scrolled::before { background: rgba(255,255,255,.86); }
 body.menu-open .site-header::before { background: var(--carbon); }
-.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 80px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 1 auto; min-width: 0; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; flex: 0 1000 auto; }
 .brand svg { flex: none; }
-.brand-name { font: 700 18px/1 var(--font-head); letter-spacing: .08em; color: #fff; transition: color .3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-name { font: 700 18px/1 var(--font-head); letter-spacing: .08em; color: #fff; transition: color .3s; }
 .brand-name span { color: var(--forge); }
 .brand svg path { transition: fill .3s; }
 .site-header.light .brand-name { color: var(--carbon); }
@@ -126,9 +126,9 @@ body.menu-open .site-header::before { background: var(--carbon); }
 .nav-toggle {
   display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.22);
   border-radius: 999px; padding: 0 16px; font: 600 13px/1 var(--font-body); letter-spacing: .1em; color: #fff; cursor: pointer; transition: all .3s;
-  /* 44px tap target. When text is enlarged and the row is too narrow, the word MENU wraps to a
+  /* 44px tap target. When text is enlarged the company name wraps to two lines first; then the word MENU wraps to a
      second, hidden line and the icon stays, so the button never leaves the screen. */
-  box-sizing: border-box; height: 44px; min-width: 46px; flex: 0 1000 auto; flex-direction: row-reverse; flex-wrap: wrap;
+  box-sizing: border-box; height: 44px; min-width: 46px; flex: 0 1 auto; flex-direction: row-reverse; flex-wrap: wrap;
   justify-content: center; align-content: flex-start; overflow: hidden;
 }
 .nav-toggle svg { order: -1; flex: none; margin: 13.5px 0; }
@@ -137,7 +137,7 @@ body.menu-open .site-header::before { background: var(--carbon); }
 .nav-mobile.open { display: block; }
 .nav-mobile a { display: block; padding: 18px 0; font: 600 24px/1.2 var(--font-head); color: #fff; text-decoration: none; border-bottom: 1px solid var(--line-dark); }
 .nav-mobile a.btn { display: flex; width: 100%; justify-content: center; margin-top: 28px; padding: 18px 24px; border: none; border-radius: 999px; font: 600 17px/1 var(--font-body); }
-@media (min-width: 1000px) { .nav-desktop { display: flex; } .nav-toggle { display: none; } }
+@media (min-width: 1000px) { .nav-desktop { display: flex; } .nav-toggle { display: none; } .brand { flex: none; } }
 
 /* ---------- Dropdown navigation (desktop) ----------
    Panels are always light (white card, dark text) so they read the same over a dark hero,
