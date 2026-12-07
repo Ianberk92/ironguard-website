@@ -658,3 +658,22 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .fact p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); margin: 10px 0 0; max-width: 24ch; }
 .facts-note { font-size: 13px; color: var(--steel); margin: 22px 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Proof beside pricing and the contact form (B7): links to published case studies */
+.proof-links { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.proof-links-k { display: block; font: 600 12px/1.3 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--steel); margin-bottom: 14px; }
+.proof-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.proof-links li { margin: 0; display: flex; }
+.proof-links li a { display: block; width: 100%; box-sizing: border-box; min-height: 44px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--carbon); font-weight: 600; font-size: 15.5px; line-height: 1.35; text-decoration: none; transition: border-color .25s, box-shadow .25s; }
+.proof-links li a:hover, .proof-links li a:focus-visible { border-color: var(--forge); box-shadow: var(--shadow-lg); }
+.proof-links .tag { display: block; font: 600 11.5px/1.3 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ember); margin-bottom: 6px; }
+.proof-links .arr { color: var(--forge); }
+.proof-links-note { margin: 14px 0 0; font-size: 14px; color: var(--steel); }
+@media (min-width: 860px) { .proof-links ul { grid-template-columns: repeat(3, 1fr); } }
+.on-dark .proof-links { margin-top: 32px; border-top-color: var(--line-dark); }
+.on-dark .proof-links-k { color: #8E9AA8; }
+.on-dark .proof-links ul { grid-template-columns: 1fr; }
+.on-dark .proof-links li a { background: rgba(255,255,255,.05); border-color: var(--line-dark); color: #fff; }
+.on-dark .proof-links .tag { color: var(--forge-2); }
+.on-dark .proof-links-note { color: #8E9AA8; }
+.on-dark .proof-links-note a { color: #fff; }
