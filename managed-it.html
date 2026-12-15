@@ -33,6 +33,15 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="css/v3.css?v=20261207">
+  <style>
+    /* Page-scoped: the switching plan has four phases; v3 timeline defaults to three columns. */
+    @media (min-width: 800px) { .timeline.four { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .timeline.four { grid-template-columns: repeat(4, 1fr); gap: 40px; } }
+    .switch-plan .tl p.you { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .switch-plan .tl p strong { color: var(--carbon); }
+    .switch-note { margin-top: clamp(32px, 4vw, 48px); color: var(--ink-soft); max-width: 70ch; }
+    .switch-note a { color: var(--carbon); text-decoration: underline; text-decoration-color: var(--forge); text-underline-offset: 3px; }
+  </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -406,6 +415,46 @@
         <p class="proof-links-note">Three workstreams from long-running Ironguard work, each covering a different part of it. Names and unapproved figures are left out on purpose. <a href="case-studies.html">All case studies</a></p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= Switching ================= -->
+<section id="switching" aria-labelledby="switching-title">
+  <div class="container">
+    <div class="section-head split reveal">
+      <div>
+        <span class="eyebrow">Switching to Ironguard</span>
+        <h2 id="switching-title">What we do, what you do, and when.</h2>
+      </div>
+      <p>Most of the work is ours. Your employees see one announcement and one new way to reach support, usually between weeks 3 and 6. The changeover is stable by week 12, inside the first 90 days of the agreement.</p>
+    </div>
+    <div class="timeline four switch-plan">
+      <div class="tl reveal">
+        <div class="k">Before signing</div>
+        <h3>Review and inventory</h3>
+        <p><strong>We</strong> review the environment, inventory who holds access, and audit the documentation. The onboarding fee and monthly rate are fixed in writing.</p>
+        <p class="you"><strong>You</strong> give us 30 minutes and read-only access, and learn what your current provider actually controls.</p>
+      </div>
+      <div class="tl reveal d1">
+        <div class="k">Weeks 1&ndash;2</div>
+        <h3>Parallel access</h3>
+        <p><strong>We</strong> set up access alongside your current provider, recover and rotate credentials, and verify the backups ourselves.</p>
+        <p class="you"><strong>You</strong> name one point of contact. The credentials stay yours. Nothing changes for employees yet.</p>
+      </div>
+      <div class="tl reveal d2">
+        <div class="k">Weeks 3&ndash;6</div>
+        <h3>Support cutover</h3>
+        <p><strong>We</strong> take over support while both providers overlap, so no ticket falls in the gap.</p>
+        <p class="you"><strong>You</strong> approve one announcement. Employees get one new contact route.</p>
+      </div>
+      <div class="tl reveal d3">
+        <div class="k">Weeks 7&ndash;12</div>
+        <h3>Stabilization</h3>
+        <p><strong>We</strong> fix the urgent gaps, document the environment, and set the standards.</p>
+        <p class="you"><strong>You</strong> review what we found and decide what gets improved first.</p>
+      </div>
+    </div>
+    <p class="switch-note reveal">Typical timing for a changeover from another provider; yours is set in the written scope before work begins. The full plan, and the questions to ask any incoming provider, are in <a href="msp-evaluation-guide.html">our evaluation guide</a>.</p>
   </div>
 </section>
 
