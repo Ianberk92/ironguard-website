@@ -27,9 +27,8 @@
   /* HubSpot tracking code (portal 246960342, the CRM of record). It lets HubSpot
      show which pages a known contact viewed and where visitors come from.
      Not loaded when the browser sends Global Privacy Control. */
-  /* Loaded after the page has finished and the browser is idle, so it never
-     delays what the visitor sees. If someone starts the form first, it loads
-     at once so the inquiry is still tied to their visit. */
+  /* Starting the form is a tap or a key press, so the tracker is loaded before
+     any inquiry is sent and the inquiry stays tied to the visit. */
   function loadHubSpot() {
     if (navigator.globalPrivacyControl || document.getElementById('hs-script-loader')) return;
     var hs = document.createElement('script');
@@ -40,13 +39,34 @@
     document.head.appendChild(hs);
   }
   window.IG_loadHubSpot = loadHubSpot;
-  if (!navigator.globalPrivacyControl) {
-    var whenIdle = function () {
-      if ('requestIdleCallback' in window) { window.requestIdleCallback(loadHubSpot, { timeout: 4000 }); }
-      else { setTimeout(loadHubSpot, 2000); }
-    };
-    if (document.readyState === 'complete') { whenIdle(); } else { window.addEventListener('load', whenIdle); }
+  /* Google tag loader (GA4). The small inline snippet in each page's head queues
+     the page view; this fetches the tag itself. */
+  function loadGoogleTag() {
+    if (document.getElementById('gtag-loader')) return;
+    var g = document.createElement('script');
+    g.id = 'gtag-loader';
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=G-PZR9WW3QEG';
+    document.head.appendChild(g);
   }
+
+  /* Both tags load on the visitor's first tap, key press or scroll, or five
+     seconds after the page has finished loading, whichever comes first. They
+     were measured (Dec 21 2026) as the only scripts that hold up the page while
+     it starts; nothing the visitor sees depends on them. */
+  var tagsLoaded = false;
+  var FIRST = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+  function loadTags() {
+    if (tagsLoaded) return;
+    tagsLoaded = true;
+    FIRST.forEach(function (t) { window.removeEventListener(t, loadTags, true); });
+    loadGoogleTag();
+    loadHubSpot();
+  }
+  window.IG_loadTags = loadTags;
+  FIRST.forEach(function (t) { window.addEventListener(t, loadTags, { capture: true, passive: true }); });
+  var later = function () { setTimeout(loadTags, 5000); };
+  if (document.readyState === 'complete') { later(); } else { window.addEventListener('load', later); }
 
   function track(event, params) {
     var payload = Object.assign({ page: location.pathname }, params || {});
