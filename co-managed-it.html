@@ -33,6 +33,12 @@
   <link rel="stylesheet" href="css/v3.css?v=20261203">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.ironguardit.com/co-managed-it.html#webpage", "url": "https://www.ironguardit.com/co-managed-it.html", "name": "Co-Managed IT", "description": "Co-managed IT for companies with internal IT: Ironguard owns defined lanes like patching, security, Microsoft 365 or Google Workspace, and projects.", "isPartOf": {"@type": "WebSite", "@id": "https://www.ironguardit.com/#website", "url": "https://www.ironguardit.com/", "name": "Ironguard IT"}, "publisher": {"@id": "https://www.ironguardit.com/#organization"}, "breadcrumb": {"@id": "https://www.ironguardit.com/co-managed-it.html#breadcrumb"}}, {"@type": "BreadcrumbList", "@id": "https://www.ironguardit.com/co-managed-it.html#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.ironguardit.com/"}, {"@type": "ListItem", "position": 2, "name": "Co-Managed IT", "item": "https://www.ironguardit.com/co-managed-it.html"}]}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "serviceType": "Co-Managed IT Services", "name": "Ironguard Co-Managed IT", "description": "Co-managed IT for companies with internal IT: Ironguard owns defined lanes like patching, security, Microsoft 365 or Google Workspace, and projects.", "url": "https://www.ironguardit.com/co-managed-it.html", "provider": {"@type": "ProfessionalService", "@id": "https://www.ironguardit.com/#organization", "name": "Ironguard IT", "url": "https://www.ironguardit.com"}, "areaServed": [{"@type": "AdministrativeArea", "name": "San Diego County"}, {"@type": "Country", "name": "United States"}]}</script>
+  <style>
+    /* Page-scoped: three lanes side by side on wide screens. */
+    .lanes { display: grid; gap: 40px; }
+    @media (min-width: 900px) { .lanes { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+    .lanes-note { margin-top: clamp(32px, 4vw, 48px); color: var(--ink-soft); max-width: 70ch; }
+  </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -191,10 +197,7 @@
       <a class="btn btn-primary" href="https://bookings.cloud.microsoft/book/IronguardITFreeConsultation@Ironguardit.com/?ismsaljsauthenabled" target="_blank" rel="noopener">Book a Meeting <span class="arr">&rarr;</span></a>
       <a class="btn btn-ghost" href="managed-it.html#pricing">See pricing</a>
     </div>
-    <p class="hero-micro">Rates for defined lanes are scoped in writing, in the review.</p>
-    <div class="hero-note">
-          <span>Starting at <strong>$115</strong> per user per month</span>
-        </div>
+    <p class="hero-micro">Co-managed lanes are scoped and priced in writing after the review.</p>
   </div>
 </section>
 
@@ -222,28 +225,38 @@
       </div>
       <p>Whatever lane we take, we own it end to end. Whatever your team keeps, they keep with full visibility into ours.</p>
     </div>
-    <div class="two-col">
+    <div class="lanes">
       <div class="reveal">
-        <h3>What Ironguard typically takes</h3>
+        <h3>Yours</h3>
       <ul class="points">
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Tier-one employee support with clear escalation</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Patch and endpoint management</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Microsoft 365 or Google Workspace administration and the security baseline</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Documentation, monitoring and the renewal calendar</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Site launches and defined projects</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Strategy and budget authority</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Business applications and internal knowledge</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Relationships with your staff and leadership</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Whatever your team is best at and wants to keep</span></li>
       </ul>
       </div>
       <div class="reveal d1">
-        <h3>What your team keeps</h3>
+        <h3>Ours</h3>
       <ul class="points">
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Business applications and internal knowledge</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Strategy and budget authority</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Whatever they are best at and want to keep</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Full visibility: shared documentation, shared tooling access, no black boxes</span></li>
-        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Credentials that always belong to you</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>The security baseline and 24/7 detection and response</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Patching and device management</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Microsoft 365 or Google Workspace and identity administration</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Backups, checked with real restores</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Networks and sites</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Overflow and after-hours employee support</span></li>
+      </ul>
+      </div>
+      <div class="reveal d2">
+        <h3>Shared</h3>
+      <ul class="points">
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Onboarding and offboarding</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Projects and site launches</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>Documentation, with the same access on both sides</span></li>
+        <li><span class="ck"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span>The quarterly roadmap</span></li>
       </ul>
       </div>
     </div>
+    <p class="lanes-note reveal">A typical split. Yours is mapped in the review and written down before work begins. Credentials always belong to you.</p>
   </div>
 </section>
 
