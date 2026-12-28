@@ -40,7 +40,7 @@
     .date-tool input[type=date] { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--carbon); max-width: 100%; }
     .article .dt-list, .dt-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
     .article .dt-list li, .dt-list li { display: grid; gap: 4px; margin: 0; padding: 0; font-size: 16px; line-height: 1.5; }
-    @media (min-width: 640px) { .dt-list li { grid-template-columns: 190px 1fr; gap: 20px; } }
+    @media (min-width: 640px) { .article .dt-list li, .dt-list li { grid-template-columns: 190px 1fr; gap: 20px; } }
     .dt-when { font-weight: 700; color: var(--carbon); }
     .dt-when.past { color: var(--ember); }
     .dt-what { color: var(--ink-soft); }
@@ -419,7 +419,7 @@
     var p = (input.value || '').split('-');
     if (p.length !== 3) { list.hidden = true; note.textContent = EMPTY; return; }
     var open = new Date(+p[0], +p[1] - 1, +p[2]);
-    if (isNaN(open.getTime())) { list.hidden = true; note.textContent = EMPTY; return; }
+    if (isNaN(open.getTime()) || +p[0] < 2000) { list.hidden = true; note.textContent = EMPTY; return; }
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var late = 0;
     Array.prototype.forEach.call(list.querySelectorAll('.dt-when'), function (el) {
