@@ -34,16 +34,17 @@
   <link rel="stylesheet" href="../css/v3.css?v=20261203">
   <style>
     /* Page-scoped: the date tool under "The timeline". */
+    .date-tool[hidden], .dt-list[hidden] { display: none !important; }
     .date-tool { margin: 6px 0 34px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--cloud); }
-    .date-tool label { display: block; font-weight: 600; color: var(--carbon); margin-bottom: 8px; }
+    .article .date-tool label, .date-tool label { display: block; font-weight: 600; color: var(--carbon); margin-bottom: 8px; }
     .date-tool input[type=date] { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--carbon); max-width: 100%; }
-    .dt-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
-    .dt-list li { display: grid; gap: 4px; margin: 0; padding: 0; }
+    .article .dt-list, .dt-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+    .article .dt-list li, .dt-list li { display: grid; gap: 4px; margin: 0; padding: 0; font-size: 16px; line-height: 1.5; }
     @media (min-width: 640px) { .dt-list li { grid-template-columns: 190px 1fr; gap: 20px; } }
     .dt-when { font-weight: 700; color: var(--carbon); }
     .dt-when.past { color: var(--ember); }
     .dt-what { color: var(--ink-soft); }
-    .dt-note { margin: 16px 0 0; font-size: 14px; color: var(--ink-soft); }
+    .article .dt-note, .dt-note { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
   </style>
 </head>
 <body>
@@ -210,7 +211,7 @@
 
       <h2>The timeline, working backward from opening day</h2>
 
-      <div class="date-tool" id="date-tool">
+      <div class="date-tool" id="date-tool" hidden>
         <label for="dt-open">When does the site open?</label>
         <input type="date" id="dt-open" name="opening" aria-describedby="dt-note">
         <ol class="dt-list" id="dt-list" hidden>
@@ -220,7 +221,7 @@
           <li><span class="dt-when" data-days="7"></span><span class="dt-what"><strong>Install and test the failure.</strong> Unplug the primary circuit and confirm the site stays up.</span></li>
           <li><span class="dt-when" data-days="0"></span><span class="dt-what"><strong>Opening day.</strong> Someone accountable on site or on call.</span></li>
         </ol>
-        <p class="dt-note" id="dt-note">Pick a date to see your five dates. Nothing you enter leaves this page.</p>
+        <p class="dt-note" id="dt-note" role="status">Pick a date to see your key dates. Nothing you enter leaves this page.</p>
       </div>
 
       <h3>At lease signing (aim for 90 days out or more)</h3>
@@ -410,13 +411,15 @@
 (function () {
   var input = document.getElementById('dt-open'), list = document.getElementById('dt-list'), note = document.getElementById('dt-note');
   if (!input || !list) return;
+  var EMPTY = 'Pick a date to see your key dates. Nothing you enter leaves this page.';
+  document.getElementById('date-tool').hidden = false;
   var fmt = function (d) { return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
   var sent = false;
   input.addEventListener('change', function () {
     var p = (input.value || '').split('-');
-    if (p.length !== 3) { list.hidden = true; note.textContent = 'Pick a date to see your five dates. Nothing you enter leaves this page.'; return; }
+    if (p.length !== 3) { list.hidden = true; note.textContent = EMPTY; return; }
     var open = new Date(+p[0], +p[1] - 1, +p[2]);
-    if (isNaN(open.getTime())) { list.hidden = true; return; }
+    if (isNaN(open.getTime())) { list.hidden = true; note.textContent = EMPTY; return; }
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var late = 0;
     Array.prototype.forEach.call(list.querySelectorAll('.dt-when'), function (el) {
@@ -427,7 +430,7 @@
       if (past) late++;
     });
     list.hidden = false;
-    note.textContent = late ? 'Some of these dates have passed. Start with the circuit today: it is the one item that cannot be rushed.' : 'Put these five dates on the project schedule, each with a named owner.';
+    note.textContent = open < today ? 'That opening date has passed. Pick a future date to plan a new site.' : late ? 'Some of these dates have passed. If the circuit is not ordered yet, start there: it is the one item that cannot be rushed.' : 'Put these dates on the project schedule, each with a named owner.';
     if (!sent && window.dataLayer) { sent = true; window.dataLayer.push({ event: 'date_tool_use', page: location.pathname }); if (typeof window.gtag === 'function') window.gtag('event', 'date_tool_use', { page: location.pathname }); }
   });
 })();
