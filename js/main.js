@@ -148,15 +148,14 @@
        The site is static, so the address the form posts to is public, and the
        hidden-field and timing checks only stop bots that use this page.
        Turnstile gives each visitor a one-time token that is sent with the
-       inquiry, so the flow that receives it can tell a real visit from a post
-       made straight to its address. TURNSTILE_SITEKEY is the public site key
-       (the secret key lives only in the flow). With an empty key the form
-       works as before.
+       inquiry. A small Cloudflare Worker (CHECK_ENDPOINT below) confirms the
+       token and labels the inquiry verified or unverified before it is
+       emailed. TURNSTILE_SITEKEY is the public site key; the secret key lives
+       only on the Worker. With an empty key the form works as before.
        Rule: the check never stops or delays an inquiry beyond a moment. The
        inquiry is sent when the visitor presses the button, with the token if
-       there is one and with the reason if there is not, and the flow decides
-       what to do with it. Cloudflare may show its own box above the button;
-       ticking it is optional. */
+       there is one and with the reason if there is not. Cloudflare may show
+       its own box above the button; ticking it is optional. */
     var TURNSTILE_SITEKEY = '0x4AAAAAAHG6wvUK2B-ZsfGg';
     var ts = { requested: false, failed: false, token: '', interactive: false, widget: null };
     var sending = false;
@@ -269,6 +268,11 @@
          Spam (honeypot/too-fast) gets the same thank-you without a send.
          If the endpoint is unreachable, fall back to the mailto draft so
          no inquiry is ever silently dropped. */
+      /* CHECK_ENDPOINT is a small Cloudflare Worker that confirms the bot-check
+         token, labels the inquiry verified or unverified, and passes it to the
+         flow. If it cannot be reached, is slow or answers with an error, the
+         inquiry goes straight to the flow as before, labelled "sent directly". */
+      var CHECK_ENDPOINT = 'https://ironguard-contact.ian-berkowitz.workers.dev/';
       var ENDPOINT = 'https://default579ee38616f74687a68658259001b2.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/35676cc09af445cc99e87d829a618ee4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXwfeCbA_oX56ZxP-PLXvHfeexLxeQKATzv-wOsykPY';
 
       function showThanks(viaEmailDraft) {
@@ -358,28 +362,51 @@
          reached does the visitor get the email draft. */
       withBotCheck(function (token, why) {
         identifyInHubSpot();
-        var payload = JSON.stringify({
+        function build(text) {
+          return JSON.stringify({
             name: name, email: email, size: size,
-            driver: driver, details: details, page: location.pathname,
+            driver: driver, details: text, page: location.pathname,
             attribution: (function () {
               try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
               catch (e) { return {}; }
             })(),
             turnstileToken: token || '',
             botCheck: token ? 'token' : (why || 'none')
-        });
-        /* keepalive lets the send finish if the visitor leaves, but browsers
-           refuse it for bodies over about 64 KB, so long messages go without it */
-        var small = true;
-        try { small = new Blob([payload]).size < 60000; } catch (e5) { small = payload.length < 20000; }
-        fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          keepalive: small,
-          body: payload
-        }).then(function (res) {
-          if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
-        }).catch(function () { mailtoFallback(); });
+          });
+        }
+        /* keepalive lets the send finish if the visitor leaves. Browsers allow
+           about 64 KB of such sends in total, and a failed first try still
+           counts, so two copies must fit: longer messages go without it. */
+        function post(url, payload, ms) {
+          var small = true;
+          try { small = new Blob([payload]).size < 30000; } catch (e5) { small = payload.length < 10000; }
+          var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: small, body: payload };
+          var timer = null;
+          try {
+            if (ms && window.AbortController) {
+              var ac = new AbortController();
+              opts.signal = ac.signal;
+              timer = setTimeout(function () { try { ac.abort(); } catch (e7) {} }, ms);
+            }
+          } catch (e6) {}
+          return fetch(url, opts).then(function (res) {
+            if (timer) clearTimeout(timer);
+            if (!res.ok) throw new Error('status ' + res.status);
+            return res;
+          }, function (err) { if (timer) clearTimeout(timer); throw err; });
+        }
+        /* The same short reference goes in both copies, so if a slow first
+           try and the direct send both arrive, the two are seen to be one. */
+        var ref = '';
+        try { ref = Math.random().toString(36).slice(2, 8); } catch (e8) {}
+        var tail = ref ? '\n(ref ' + ref + ')' : '';
+        var first = CHECK_ENDPOINT
+          ? post(CHECK_ENDPOINT, build(details + tail), 12000)
+          : Promise.reject(new Error('no check'));
+        first.catch(function () {
+          return post(ENDPOINT, build('[Unverified: sent directly] ' + details + tail));
+                }).then(function () { trackLead('power_automate'); showThanks(false); })
+          .catch(function () { mailtoFallback(); });
       });
     });
   }
