@@ -144,6 +144,82 @@
 
     var loadedAt = Date.now();
 
+    /* ---------- Bot check (Cloudflare Turnstile) ----------
+       The site is static, so the address the form posts to is public, and the
+       hidden-field and timing checks only stop bots that use this page.
+       Turnstile gives each visitor a one-time token that is sent with the
+       inquiry, so the flow that receives it can tell a real visit from a post
+       made straight to its address. TURNSTILE_SITEKEY is the public site key
+       (the secret key lives only in the flow). With an empty key the form
+       works as before.
+       Rule: the check never stops or delays an inquiry beyond a moment. The
+       inquiry is sent when the visitor presses the button, with the token if
+       there is one and with the reason if there is not, and the flow decides
+       what to do with it. Cloudflare may show its own box above the button;
+       ticking it is optional. */
+    var TURNSTILE_SITEKEY = '0x4AAAAAAHG6wvUK2B-ZsfGg';
+    var ts = { requested: false, failed: false, token: '', interactive: false, widget: null };
+    var sending = false;
+
+    function loadBotCheck() {
+      if (!TURNSTILE_SITEKEY || ts.requested) return;
+      ts.requested = true;
+      var submit = form.querySelector('button[type="submit"]');
+      if (!submit) { ts.failed = true; return; }
+      var box = document.createElement('div');
+      box.className = 'form-check';
+      submit.parentNode.insertBefore(box, submit);
+      window.igTurnstileReady = function () {
+        try {
+          ts.widget = window.turnstile.render(box, {
+            sitekey: TURNSTILE_SITEKEY,
+            action: 'contact',
+            theme: 'dark',
+            /* 'flexible' needs 300px; on narrower forms use the compact box */
+            size: box.clientWidth && box.clientWidth < 300 ? 'compact' : 'flexible',
+            appearance: 'interaction-only',
+            callback: function (token) { ts.token = token; ts.failed = false; ts.interactive = false; },
+            'before-interactive-callback': function () { ts.interactive = true; },
+            'after-interactive-callback': function () { ts.interactive = false; },
+            'expired-callback': function () { ts.token = ''; },
+            'unsupported-callback': function () { ts.token = ''; ts.failed = true; },
+            'error-callback': function () { ts.token = ''; ts.failed = true; return true; }
+          });
+        } catch (err) { ts.failed = true; }
+      };
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=igTurnstileReady';
+      s.async = true;
+      s.onerror = function () { ts.failed = true; };
+      document.head.appendChild(s);
+    }
+
+    /* Load the check only when the visitor starts on the form, so pages where
+       nobody uses the form make no request to Cloudflare. */
+    form.addEventListener('focusin', loadBotCheck);
+
+    /* Calls done(token, why) at once when the answer is known, and otherwise
+       after at most 1.5 seconds. token is '' when there is none; why says so:
+       'off' (no key), 'failed' (could not load or errored), 'interactive'
+       (Cloudflare showed its box and it was not ticked), 'timeout'. */
+    function withBotCheck(done) {
+      if (!TURNSTILE_SITEKEY) { done('', 'off'); return; }
+      loadBotCheck();
+      var waited = 0, finished = false;
+      function finish(token, why) { if (finished) return; finished = true; done(token, why); }
+      /* A visitor who leaves during the short wait still has the inquiry sent */
+      window.addEventListener('pagehide', function () { finish(ts.token, ts.token ? '' : 'left'); });
+      (function poll() {
+        if (finished) return;
+        if (ts.token) { finish(ts.token, ''); return; }
+        if (ts.failed) { finish('', 'failed'); return; }
+        if (ts.interactive) { finish('', 'interactive'); return; }
+        if (waited >= 1500) { finish('', 'timeout'); return; }
+        waited += 150;
+        setTimeout(poll, 150);
+      })();
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
 
@@ -167,23 +243,27 @@
         return;
       }
 
-      var name = form.querySelector('#f-name').value.trim();
-      var email = form.querySelector('#f-email').value.trim();
-      var size = form.querySelector('#f-size') ? form.querySelector('#f-size').value : '';
-      var driver = form.querySelector('#f-driver') ? form.querySelector('#f-driver').value : '';
-      var details = form.querySelector('#f-details') ? form.querySelector('#f-details').value.trim() : '';
-      /* Campaign landing pages mark what the visitor asked for (data-interest).
-         It travels in the details text so the existing email flow needs no change. */
-      var interest = form.getAttribute('data-interest') || '';
-      if (interest) { details = '[Interest: ' + interest + '] ' + details; }
-      /* Carry the first-touch source in the same text, so the inquiry email
-         (and anything that reads it) knows which campaign produced the lead. */
-      try {
-        var src = JSON.parse(sessionStorage.getItem('ig_attr') || '{}');
-        if (src.utm_source || src.utm_campaign) {
-          details = '[Source: ' + (src.utm_source || '-') + ' / ' + (src.utm_medium || '-') + ' / ' + (src.utm_campaign || '-') + ' | landed on ' + (src.landing || '-') + '] ' + details;
-        }
-      } catch (e3) { /* attribution is best effort */ }
+      var name, email, size, driver, details, interest;
+      function collect() {
+        name = form.querySelector('#f-name').value.trim();
+        email = form.querySelector('#f-email').value.trim();
+        size = form.querySelector('#f-size') ? form.querySelector('#f-size').value : '';
+        driver = form.querySelector('#f-driver') ? form.querySelector('#f-driver').value : '';
+        details = form.querySelector('#f-details') ? form.querySelector('#f-details').value.trim() : '';
+        /* Campaign landing pages mark what the visitor asked for (data-interest).
+           It travels in the details text so the existing email flow needs no change. */
+        interest = form.getAttribute('data-interest') || '';
+        if (interest) { details = '[Interest: ' + interest + '] ' + details; }
+        /* Carry the first-touch source in the same text, so the inquiry email
+           (and anything that reads it) knows which campaign produced the lead. */
+        try {
+          var src = JSON.parse(sessionStorage.getItem('ig_attr') || '{}');
+          if (src.utm_source || src.utm_campaign) {
+            details = '[Source: ' + (src.utm_source || '-') + ' / ' + (src.utm_medium || '-') + ' / ' + (src.utm_campaign || '-') + ' | landed on ' + (src.landing || '-') + '] ' + details;
+          }
+        } catch (e3) { /* attribution is best effort */ }
+      }
+      collect();
 
       /* Submission posts to a Power Automate flow that emails the inquiry.
          Spam (honeypot/too-fast) gets the same thank-you without a send.
@@ -192,6 +272,7 @@
       var ENDPOINT = 'https://default579ee38616f74687a68658259001b2.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/35676cc09af445cc99e87d829a618ee4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXwfeCbA_oX56ZxP-PLXvHfeexLxeQKATzv-wOsykPY';
 
       function showThanks(viaEmailDraft) {
+        try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         var prefix = document.querySelector('.article-body') ? '../' : '';
         form.innerHTML =
           '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
@@ -263,22 +344,43 @@
       }
 
       if (isSpam) { showThanks(false); return; }
-      identifyInHubSpot();
+      if (sending) return;
+      sending = true;
 
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name, email: email, size: size,
-          driver: driver, details: details, page: location.pathname,
-          attribution: (function () {
-            try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
-            catch (e) { return {}; }
-          })()
-        })
-      }).then(function (res) {
-        if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
-      }).catch(function () { mailtoFallback(); });
+      var sendBtn = form.querySelector('button[type="submit"]');
+      var statusEl = form.querySelector('.form-status');
+      if (sendBtn) sendBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Sending\u2026';
+
+      /* The inquiry always goes to the flow, with the values as they were when
+         the button was pressed. Without a token it carries the reason, so the
+         flow can flag it instead of dropping it. Only if the flow cannot be
+         reached does the visitor get the email draft. */
+      withBotCheck(function (token, why) {
+        identifyInHubSpot();
+        var payload = JSON.stringify({
+            name: name, email: email, size: size,
+            driver: driver, details: details, page: location.pathname,
+            attribution: (function () {
+              try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
+              catch (e) { return {}; }
+            })(),
+            turnstileToken: token || '',
+            botCheck: token ? 'token' : (why || 'none')
+        });
+        /* keepalive lets the send finish if the visitor leaves, but browsers
+           refuse it for bodies over about 64 KB, so long messages go without it */
+        var small = true;
+        try { small = new Blob([payload]).size < 60000; } catch (e5) { small = payload.length < 20000; }
+        fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: small,
+          body: payload
+        }).then(function (res) {
+          if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
+        }).catch(function () { mailtoFallback(); });
+      });
     });
   }
 
