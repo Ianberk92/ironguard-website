@@ -108,7 +108,7 @@ service. AI governance is a core offering.
 - [Terms of Use](/terms.html)
 
 ## Who Ironguard IT is a good fit for
-- Companies of 25 to 500 people, typically 50 to 500, that want one accountable team for all of IT.
+- Companies of 25 to 500 people that want one accountable team for all of IT.
 - Multi-site companies: head office plus branch offices, labs, job sites or field teams.
 - Construction, engineering, technology and professional services firms.
 - Companies in Carlsbad, North County San Diego and San Diego County that want on-site work when hardware is involved, and multi-site teams elsewhere in the United States supported remotely.
