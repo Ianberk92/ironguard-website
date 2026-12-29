@@ -551,6 +551,9 @@ form#plan-form p { color: #C9D1DA !important; }
   .sticky-bar { transition: transform .25s ease, visibility 0s linear 0s; }
   /* tucked away while the page's own buttons are on screen; hidden from keyboard and screen readers too */
   .sticky-bar.is-away { transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+  .sticky-bar.no-slide { transition: none; }
+  /* the bar fades in half a second after load, so on pages where the script tucks it away it is never seen first */
+  .sticky-bar { animation: ig-bar-in .2s ease .5s both; }
   .sticky-bar .btn { justify-content: center; padding: 14px 12px; font-size: 14.5px; }
   .sticky-bar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.3); }
   body { padding-bottom: 0; }
@@ -730,3 +733,5 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 #plan-form [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) { .sticky-bar, .sticky-bar.is-away { transition: none; } }
+@keyframes ig-bar-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sticky-bar { animation-duration: .01s; } }

@@ -341,7 +341,7 @@
          token, labels the inquiry verified or unverified, and passes it to the
          flow. If it cannot be reached, is slow or answers with an error, the
          inquiry goes straight to the flow as before, labelled "sent directly". */
-      var CHECK_ENDPOINT = 'https://ironguard-contact.ian-berkowitz.workers.dev/';
+      var CHECK_ENDPOINT = 'https://forms.ironguardit.com/';
       var ENDPOINT = 'https://default579ee38616f74687a68658259001b2.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/35676cc09af445cc99e87d829a618ee4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXwfeCbA_oX56ZxP-PLXvHfeexLxeQKATzv-wOsykPY';
 
       function showThanks(viaEmailDraft) {
@@ -533,23 +533,38 @@
 
   /* ---------- Phone bottom bar: step aside while the page's own buttons show ----------
      The bar repeats "Book a Meeting". While a block of the page's own action
-     buttons is on screen (the hero, the closing call to action), the bar is
-     tucked away so it neither doubles them nor covers the button beneath. */
+     buttons that includes the booking button is on screen (the hero, the
+     closing call to action), the bar is tucked away so it neither doubles
+     that button nor covers the one beneath. Blocks without a booking button
+     are not watched, so a booking route is always on screen. */
   var stickyBar = document.querySelector('.sticky-bar');
-  var actionBlocks = document.querySelectorAll('.hero-actions');
+  var actionBlocks = [].filter.call(document.querySelectorAll('.hero-actions'), function (el) {
+    return !!el.querySelector('a[href*="bookings.cloud.microsoft"]');
+  });
   if (stickyBar && actionBlocks.length && 'IntersectionObserver' in window) {
-    var onScreen = 0;
     var seen = [];
+    var first = true;
+    var placeBar = function () {
+      /* never tuck the bar away from under keyboard focus */
+      var away = seen.length > 0 && !stickyBar.contains(document.activeElement);
+      stickyBar.classList.toggle('is-away', away);
+    };
     var barObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var i = seen.indexOf(en.target);
         if (en.isIntersecting && i === -1) seen.push(en.target);
         if (!en.isIntersecting && i !== -1) seen.splice(i, 1);
       });
-      onScreen = seen.length;
-      stickyBar.classList.toggle('is-away', onScreen > 0);
-    }, { threshold: 0.25 });
+      /* on the first reading the bar takes its place without sliding */
+      if (first) { stickyBar.classList.add('no-slide'); }
+      placeBar();
+      if (first) {
+        first = false;
+        setTimeout(function () { stickyBar.classList.remove('no-slide'); }, 60);
+      }
+    }, { threshold: 0.25, rootMargin: '-80px 0px 0px 0px' });   /* the fixed header covers the top 80px */
     actionBlocks.forEach(function (el) { barObserver.observe(el); });
+    stickyBar.addEventListener('focusout', function () { setTimeout(placeBar, 0); });
   }
 
   /* ---------- Footer year ---------- */

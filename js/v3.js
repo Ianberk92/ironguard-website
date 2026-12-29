@@ -36,12 +36,12 @@
   var pts = document.getElementById('sc-pts'), fill = document.getElementById('sc-fill'), msg = document.getElementById('sc-msg');
   var MSG = {
     6: '<strong>Strong start.</strong> See whether the other nine hold up.',
-    5: '<strong>Mostly owned.</strong> One gap already showing; the full Scorecard pinpoints the rest.',
+    5: '<strong>Mostly owned.</strong> One gap already showing; the 2-minute Scorecard pinpoints the rest.',
     4: '<strong>Real gaps.</strong> Each low answer is where the next incident starts.',
     3: '<strong>Ownership is unclear.</strong> Finish the Scorecard to see which areas need a named owner.',
-    2: '<strong>Nobody clearly owns this.</strong> The full Scorecard maps every gap in two minutes.',
-    1: '<strong>Nobody clearly owns this.</strong> The full Scorecard maps every gap in two minutes.',
-    0: '<strong>Nobody clearly owns this.</strong> The full Scorecard maps every gap in two minutes.'
+    2: '<strong>Nobody clearly owns this.</strong> The Scorecard maps every gap in two minutes.',
+    1: '<strong>Nobody clearly owns this.</strong> The Scorecard maps every gap in two minutes.',
+    0: '<strong>Nobody clearly owns this.</strong> The Scorecard maps every gap in two minutes.'
   };
   box.addEventListener('change', function () {
     var groups = ['p0', 'p1', 'p2'], total = 0, answered = 0;
