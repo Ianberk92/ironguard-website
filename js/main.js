@@ -562,7 +562,7 @@
         first = false;
         setTimeout(function () { stickyBar.classList.remove('no-slide'); }, 60);
       }
-    }, { threshold: 0.25, rootMargin: '-80px 0px 0px 0px' });   /* the fixed header covers the top 80px */
+    }, { threshold: 0, rootMargin: '-80px 0px 0px 0px' });   /* any part of the block showing counts; the fixed header covers the top 80px */
     actionBlocks.forEach(function (el) { barObserver.observe(el); });
     stickyBar.addEventListener('focusout', function () { setTimeout(placeBar, 0); });
   }
