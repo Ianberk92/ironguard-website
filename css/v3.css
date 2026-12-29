@@ -690,15 +690,19 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 /* ---------- Accessibility fixes (Dec 29 2026) ----------
    Form fields: an outline that can be seen before the field is touched (3:1),
    and the same keyboard focus ring as every other control.
-   Phone: tap targets of at least 44px for FAQ questions, contact links, the
-   estimator slider. */
+   Tap targets of at least 44px for FAQ questions, contact links and the
+   estimator slider. The FAQ row keeps its height: its padding moves from the
+   row to the question, so the whole row is the target. */
 .form-field input, .form-field select, .form-field textarea { border-color: rgba(255,255,255,.5); }
 .form-field input:focus-visible, .form-field select:focus-visible, .form-field textarea:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 2px; }
-.faq summary { min-height: 44px; align-items: center; }
-.faq summary:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 4px; border-radius: 4px; }
-.estimator input[type=range] { height: 44px; margin: 0 0 4px; }
-@media (max-width: 999px) {
+.faq details { padding: 0; }
+.faq details[open] { padding-bottom: 20px; }
+.faq summary { padding: 20px 0; }
+.faq details[open] summary { padding-bottom: 0; }
+.faq summary:focus-visible { outline: 3px solid var(--trust); outline-offset: 0; border-radius: 4px; }
+.on-dark .faq summary:focus-visible { outline-color: var(--trust-light); }
+.estimator input[type=range] { display: block; height: 44px; margin: -8px 0 4px; }
+@media (max-width: 999px), (pointer: coarse) {
+  .contact-meta { gap: 0; }
   .contact-meta a, .site-footer a[href^="tel:"], .site-footer a[href^="mailto:"] { display: inline-block; padding: 12px 0; }
 }
-.faq details { padding: 10px 0 11px; }
-.faq details[open] { padding-bottom: 20px; }
