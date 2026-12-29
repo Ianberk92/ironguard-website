@@ -686,3 +686,19 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .on-dark .proof-links .tag { color: var(--forge-2); }
 .on-dark .proof-links .proof-links-note { color: #8E9AA8; }
 .on-dark .proof-links-note a { color: #fff; }
+
+/* ---------- Accessibility fixes (Dec 29 2026) ----------
+   Form fields: an outline that can be seen before the field is touched (3:1),
+   and the same keyboard focus ring as every other control.
+   Phone: tap targets of at least 44px for FAQ questions, contact links, the
+   estimator slider. */
+.form-field input, .form-field select, .form-field textarea { border-color: rgba(255,255,255,.5); }
+.form-field input:focus-visible, .form-field select:focus-visible, .form-field textarea:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 2px; }
+.faq summary { min-height: 44px; align-items: center; }
+.faq summary:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 4px; border-radius: 4px; }
+.estimator input[type=range] { height: 44px; margin: 0 0 4px; }
+@media (max-width: 999px) {
+  .contact-meta a, .site-footer a[href^="tel:"], .site-footer a[href^="mailto:"] { display: inline-block; padding: 12px 0; }
+}
+.faq details { padding: 10px 0 11px; }
+.faq details[open] { padding-bottom: 20px; }
