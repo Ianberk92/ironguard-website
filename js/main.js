@@ -127,7 +127,8 @@
 
     function validateField(input) {
       var wrap = fieldWrap(input);
-      var ok = input.checkValidity();
+      /* a required text box must hold more than spaces */
+      var ok = input.checkValidity() && !(input.required && input.tagName === 'TEXTAREA' && !input.value.trim());
       if (wrap) wrap.classList.toggle('invalid', !ok);
       return ok;
     }
@@ -141,6 +142,70 @@
         }
       });
     });
+
+    /* ---------- Who is writing: a prospect or a seller ----------
+       One choice at the top of the form, preselected for a prospect, so a
+       real inquiry costs no extra click. Someone offering a product or service
+       can say so: their note is labelled "[Vendor offer]", is not counted as a
+       lead and is not sent to the CRM. The promise to reply within one
+       business day is for prospects, so it is hidden for sellers. */
+    var isVendor = false;
+    var applyPurpose = function () {};
+    var purposeSet = null;
+    (function () {
+      var proof = form.querySelector('.form-proof');
+      var set = document.createElement('fieldset');
+      purposeSet = set;
+      set.className = 'form-purpose';
+      set.innerHTML =
+        '<legend>I am writing about</legend>' +
+        '<div class="form-purpose-options">' +
+        '<label><input type="radio" name="purpose" value="support" checked><span>IT support for my company</span></label>' +
+        '<label><input type="radio" name="purpose" value="vendor"><span>A product or service I offer</span></label>' +
+        '</div>' +
+        '<p class="form-purpose-note" role="status"></p>';
+      if (proof && proof.parentNode === form) form.insertBefore(set, proof.nextSibling);
+      else form.insertBefore(set, form.firstChild);
+      function wrapOf(el) { return el ? el.closest('.form-field') : null; }
+      var note = set.querySelector('.form-purpose-note');
+      var size = form.querySelector('#f-size');
+      var driver = form.querySelector('#f-driver');
+      var detailsBox = form.querySelector('#f-details');
+      var detailsLabel = form.querySelector('label[for="f-details"]');
+      var detailsLabelHtml = detailsLabel ? detailsLabel.innerHTML : '';
+      /* a seller must say what is offered; the message for that is added once */
+      var detailsWrap = wrapOf(detailsBox);
+      var offerMsg = null;
+      if (detailsWrap) {
+        offerMsg = document.createElement('p');
+        offerMsg.className = 'error-msg';
+        offerMsg.textContent = 'Please say what you are offering.';
+        offerMsg.hidden = true;
+        detailsWrap.appendChild(offerMsg);
+      }
+      function apply() {
+        var picked = set.querySelector('input[name="purpose"]:checked');
+        isVendor = !!picked && picked.value === 'vendor';
+        if (proof) proof.hidden = isVendor;
+        [size, driver].forEach(function (el) {
+          var w = wrapOf(el);
+          if (w) { w.hidden = isVendor; w.classList.remove('invalid'); }
+        });
+        if (size) size.required = !isVendor;
+        if (detailsBox) detailsBox.required = isVendor;
+        if (offerMsg) offerMsg.hidden = !isVendor;
+        if (detailsWrap && !isVendor) detailsWrap.classList.remove('invalid');
+        if (detailsLabel) detailsLabel.innerHTML = isVendor ? 'What are you offering?' : detailsLabelHtml;
+        note.textContent = isVendor ? 'Thanks. We reply to offers only when there is a fit.' : '';
+        /* page text written for prospects (the reply-time promise) is hidden for sellers */
+        document.documentElement.classList.toggle('is-seller', isVendor);
+      }
+      applyPurpose = apply;
+      set.addEventListener('change', apply);
+      /* after Back the browser can restore the chosen option without a change event */
+      window.addEventListener('pageshow', apply);
+      apply();
+    })();
 
     var loadedAt = Date.now();
 
@@ -219,8 +284,9 @@
       })();
     }
 
-    form.addEventListener('submit', function (e) {
+    function onSubmit(e) {
       e.preventDefault();
+      applyPurpose();   /* read the choice as it is shown now */
 
       /* Spam protection: hidden honeypot field + minimum-time gate.
          Bots that fill every field or submit instantly get a silent success. */
@@ -231,6 +297,7 @@
       var allValid = true;
       var firstInvalid = null;
       form.querySelectorAll('input:not([name="website"]), select, textarea').forEach(function (input) {
+        if (input.closest('[hidden]')) return;   /* fields hidden for sellers are not required */
         if (!validateField(input)) {
           allValid = false;
           if (!firstInvalid) firstInvalid = input;
@@ -246,13 +313,13 @@
       function collect() {
         name = form.querySelector('#f-name').value.trim();
         email = form.querySelector('#f-email').value.trim();
-        size = form.querySelector('#f-size') ? form.querySelector('#f-size').value : '';
-        driver = form.querySelector('#f-driver') ? form.querySelector('#f-driver').value : '';
+        size = (!isVendor && form.querySelector('#f-size')) ? form.querySelector('#f-size').value : '';
+        driver = (!isVendor && form.querySelector('#f-driver')) ? form.querySelector('#f-driver').value : '';
         details = form.querySelector('#f-details') ? form.querySelector('#f-details').value.trim() : '';
         /* Campaign landing pages mark what the visitor asked for (data-interest).
            It travels in the details text so the existing email flow needs no change. */
         interest = form.getAttribute('data-interest') || '';
-        if (interest) { details = '[Interest: ' + interest + '] ' + details; }
+        if (interest && !isVendor) { details = '[Interest: ' + interest + '] ' + details; }
         /* Carry the first-touch source in the same text, so the inquiry email
            (and anything that reads it) knows which campaign produced the lead. */
         try {
@@ -261,6 +328,8 @@
             details = '[Source: ' + (src.utm_source || '-') + ' / ' + (src.utm_medium || '-') + ' / ' + (src.utm_campaign || '-') + ' | landed on ' + (src.landing || '-') + '] ' + details;
           }
         } catch (e3) { /* attribution is best effort */ }
+        /* last, so the seller marker is always the first thing in the text */
+        if (isVendor) { details = '[Vendor offer] ' + details; }
       }
       collect();
 
@@ -278,6 +347,18 @@
       function showThanks(viaEmailDraft) {
         try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         var prefix = document.querySelector('.article-body') ? '../' : '';
+        if (isVendor) {
+          form.innerHTML =
+            '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
+            (name ? ', ' + name.split(' ')[0] : '') + '.</h3>' +
+            '<p style="color: #ccd3d9;">' + (viaEmailDraft
+              ? 'Your email draft is open and ready to send. '
+              : 'Your note is in. ') +
+            'We reply to offers only when there is a fit.</p>' +
+            '<p style="color: #ccd3d9; margin-top: 12px;">Looking for IT support instead? Email <a href="mailto:' + INBOX + '" style="color: var(--trust-light);">' + INBOX + '</a>.</p>';
+          form.setAttribute('aria-live', 'polite');
+          return;
+        }
         form.innerHTML =
           '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
           (name ? ', ' + name.split(' ')[0] : '') + '.</h3>' +
@@ -291,6 +372,11 @@
       }
 
       function trackLead(method) {
+        /* a seller's note is not a lead: one plain event, no lead or Ads conversion */
+        if (isVendor) {
+          if (typeof window.gtag === 'function') window.gtag('event', 'vendor_offer', { page: location.pathname });
+          return;
+        }
         /* GA4 form_submit + Google Ads "Submit lead form" conversion.
            This is the ONLY place the Ads lead conversion is sent.
            Never called on the spam path — only real submissions count. */
@@ -316,6 +402,10 @@
           'Company size: ' + size + '\n' +
           (driver ? 'What is driving this: ' + driver + '\n' : '') +
           (details ? '\nWhat needs an owner:\n' + details + '\n' : '');
+        if (isVendor) {
+          subject = 'Vendor offer \u2014 ' + (email.split('@')[1] || name);
+          body = 'Name: ' + name + '\n' + 'Email: ' + email + '\n' + '\nWhat is offered:\n' + details + '\n';
+        }
         window.location.href =
           'mailto:' + INBOX +
           '?subject=' + encodeURIComponent(subject) +
@@ -326,6 +416,7 @@
       /* Tell HubSpot who this visitor is, so the inquiry is tied to their page
          history. Real submissions only; no-op if the HubSpot script is absent. */
       function identifyInHubSpot() {
+        if (isVendor) return;   /* sellers are not added to the CRM as leads */
         try {
           var attr = {};
           try { attr = JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); } catch (e2) {}
@@ -350,6 +441,7 @@
       if (isSpam) { showThanks(false); return; }
       if (sending) return;
       sending = true;
+      if (purposeSet) purposeSet.disabled = true;   /* the choice cannot change mid-send */
 
       var sendBtn = form.querySelector('button[type="submit"]');
       var statusEl = form.querySelector('.form-status');
@@ -408,7 +500,18 @@
                 }).then(function () { trackLead('power_automate'); showThanks(false); })
           .catch(function () { mailtoFallback(); });
       });
-    });
+    }
+    form.addEventListener('submit', onSubmit);
+    /* A seller's note must not be picked up as a lead by the other scripts that
+       listen to this form (the CRM's form capture, the analytics submit count).
+       This runs before them, stops them for sellers only, and sends the note. */
+    document.addEventListener('submit', function (e) {
+      if (e.target !== form) return;
+      applyPurpose();
+      if (!isVendor) return;
+      e.stopImmediatePropagation();
+      onSubmit(e);
+    }, true);
   }
 
   /* ---------- First-touch attribution (for CRM lead records) ---------- */
