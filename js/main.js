@@ -127,7 +127,8 @@
 
     function validateField(input) {
       var wrap = fieldWrap(input);
-      var ok = input.checkValidity();
+      /* a required text box must hold more than spaces */
+      var ok = input.checkValidity() && !(input.required && input.tagName === 'TEXTAREA' && !input.value.trim());
       if (wrap) wrap.classList.toggle('invalid', !ok);
       return ok;
     }

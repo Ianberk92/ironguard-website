@@ -722,5 +722,6 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .form-purpose-note:empty { margin: 0; }
 .is-seller [data-prospect-only] { display: none; }
 /* browsers without :has(): the radio itself still shows focus */
-.form-purpose input:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 2px; }
+@supports not selector(:has(a)) { .form-purpose input:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 2px; } }
+.form-field.invalid textarea { border-color: var(--forge-2); }
 #plan-form [hidden] { display: none !important; }
