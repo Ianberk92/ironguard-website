@@ -531,6 +531,27 @@
     }
   } catch (e) { /* storage blocked: attribution is best-effort */ }
 
+  /* ---------- Phone bottom bar: step aside while the page's own buttons show ----------
+     The bar repeats "Book a Meeting". While a block of the page's own action
+     buttons is on screen (the hero, the closing call to action), the bar is
+     tucked away so it neither doubles them nor covers the button beneath. */
+  var stickyBar = document.querySelector('.sticky-bar');
+  var actionBlocks = document.querySelectorAll('.hero-actions');
+  if (stickyBar && actionBlocks.length && 'IntersectionObserver' in window) {
+    var onScreen = 0;
+    var seen = [];
+    var barObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var i = seen.indexOf(en.target);
+        if (en.isIntersecting && i === -1) seen.push(en.target);
+        if (!en.isIntersecting && i !== -1) seen.splice(i, 1);
+      });
+      onScreen = seen.length;
+      stickyBar.classList.toggle('is-away', onScreen > 0);
+    }, { threshold: 0.25 });
+    actionBlocks.forEach(function (el) { barObserver.observe(el); });
+  }
+
   /* ---------- Footer year ---------- */
   var yearEl = document.querySelector('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

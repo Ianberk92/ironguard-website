@@ -548,6 +548,9 @@ form#plan-form p { color: #C9D1DA !important; }
     padding: 10px 92px calc(10px + env(safe-area-inset-bottom)) 14px; /* right gap keeps the chat bubble clear */
     background: rgba(11,22,36,.9); backdrop-filter: blur(12px); border-top: 1px solid var(--line-dark);
   }
+  .sticky-bar { transition: transform .25s ease, visibility 0s linear 0s; }
+  /* tucked away while the page's own buttons are on screen; hidden from keyboard and screen readers too */
+  .sticky-bar.is-away { transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
   .sticky-bar .btn { justify-content: center; padding: 14px 12px; font-size: 14.5px; }
   .sticky-bar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.3); }
   body { padding-bottom: 0; }
@@ -725,3 +728,5 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 @supports not selector(:has(a)) { .form-purpose input:focus-visible { outline: 3px solid var(--trust-light); outline-offset: 2px; } }
 .form-field.invalid textarea { border-color: var(--forge-2); }
 #plan-form [hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) { .sticky-bar, .sticky-bar.is-away { transition: none; } }
