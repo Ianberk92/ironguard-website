@@ -149,9 +149,12 @@
        lead and is not sent to the CRM. The promise to reply within one
        business day is for prospects, so it is hidden for sellers. */
     var isVendor = false;
+    var applyPurpose = function () {};
+    var purposeSet = null;
     (function () {
       var proof = form.querySelector('.form-proof');
       var set = document.createElement('fieldset');
+      purposeSet = set;
       set.className = 'form-purpose';
       set.innerHTML =
         '<legend>I am writing about</legend>' +
@@ -162,12 +165,23 @@
         '<p class="form-purpose-note" role="status"></p>';
       if (proof && proof.parentNode === form) form.insertBefore(set, proof.nextSibling);
       else form.insertBefore(set, form.firstChild);
+      function wrapOf(el) { return el ? el.closest('.form-field') : null; }
       var note = set.querySelector('.form-purpose-note');
       var size = form.querySelector('#f-size');
       var driver = form.querySelector('#f-driver');
+      var detailsBox = form.querySelector('#f-details');
       var detailsLabel = form.querySelector('label[for="f-details"]');
       var detailsLabelHtml = detailsLabel ? detailsLabel.innerHTML : '';
-      function wrapOf(el) { return el ? el.closest('.form-field') : null; }
+      /* a seller must say what is offered; the message for that is added once */
+      var detailsWrap = wrapOf(detailsBox);
+      var offerMsg = null;
+      if (detailsWrap) {
+        offerMsg = document.createElement('p');
+        offerMsg.className = 'error-msg';
+        offerMsg.textContent = 'Please say what you are offering.';
+        offerMsg.hidden = true;
+        detailsWrap.appendChild(offerMsg);
+      }
       function apply() {
         var picked = set.querySelector('input[name="purpose"]:checked');
         isVendor = !!picked && picked.value === 'vendor';
@@ -177,12 +191,18 @@
           if (w) { w.hidden = isVendor; w.classList.remove('invalid'); }
         });
         if (size) size.required = !isVendor;
+        if (detailsBox) detailsBox.required = isVendor;
+        if (offerMsg) offerMsg.hidden = !isVendor;
+        if (detailsWrap && !isVendor) detailsWrap.classList.remove('invalid');
         if (detailsLabel) detailsLabel.innerHTML = isVendor ? 'What are you offering?' : detailsLabelHtml;
-        note.textContent = isVendor
-          ? 'Thanks for saying so. Offers from vendors and partners go to a separate queue. We read them and reply when there is a fit.'
-          : '';
+        note.textContent = isVendor ? 'Thanks. We reply to offers only when there is a fit.' : '';
+        /* page text written for prospects (the reply-time promise) is hidden for sellers */
+        document.documentElement.classList.toggle('is-seller', isVendor);
       }
+      applyPurpose = apply;
       set.addEventListener('change', apply);
+      /* after Back the browser can restore the chosen option without a change event */
+      window.addEventListener('pageshow', apply);
       apply();
     })();
 
@@ -263,8 +283,9 @@
       })();
     }
 
-    form.addEventListener('submit', function (e) {
+    function onSubmit(e) {
       e.preventDefault();
+      applyPurpose();   /* read the choice as it is shown now */
 
       /* Spam protection: hidden honeypot field + minimum-time gate.
          Bots that fill every field or submit instantly get a silent success. */
@@ -297,8 +318,7 @@
         /* Campaign landing pages mark what the visitor asked for (data-interest).
            It travels in the details text so the existing email flow needs no change. */
         interest = form.getAttribute('data-interest') || '';
-        if (interest) { details = '[Interest: ' + interest + '] ' + details; }
-        if (isVendor) { details = '[Vendor offer] ' + details; }
+        if (interest && !isVendor) { details = '[Interest: ' + interest + '] ' + details; }
         /* Carry the first-touch source in the same text, so the inquiry email
            (and anything that reads it) knows which campaign produced the lead. */
         try {
@@ -307,6 +327,8 @@
             details = '[Source: ' + (src.utm_source || '-') + ' / ' + (src.utm_medium || '-') + ' / ' + (src.utm_campaign || '-') + ' | landed on ' + (src.landing || '-') + '] ' + details;
           }
         } catch (e3) { /* attribution is best effort */ }
+        /* last, so the seller marker is always the first thing in the text */
+        if (isVendor) { details = '[Vendor offer] ' + details; }
       }
       collect();
 
@@ -331,7 +353,8 @@
             '<p style="color: #ccd3d9;">' + (viaEmailDraft
               ? 'Your email draft is open and ready to send. '
               : 'Your note is in. ') +
-            'Offers from vendors and partners go to a separate queue. We read them and reply when there is a fit.</p>';
+            'We reply to offers only when there is a fit.</p>' +
+            '<p style="color: #ccd3d9; margin-top: 12px;">Looking for IT support instead? Email <a href="mailto:' + INBOX + '" style="color: var(--trust-light);">' + INBOX + '</a>.</p>';
           form.setAttribute('aria-live', 'polite');
           return;
         }
@@ -378,6 +401,10 @@
           'Company size: ' + size + '\n' +
           (driver ? 'What is driving this: ' + driver + '\n' : '') +
           (details ? '\nWhat needs an owner:\n' + details + '\n' : '');
+        if (isVendor) {
+          subject = 'Vendor offer \u2014 ' + (email.split('@')[1] || name);
+          body = 'Name: ' + name + '\n' + 'Email: ' + email + '\n' + '\nWhat is offered:\n' + details + '\n';
+        }
         window.location.href =
           'mailto:' + INBOX +
           '?subject=' + encodeURIComponent(subject) +
@@ -413,6 +440,7 @@
       if (isSpam) { showThanks(false); return; }
       if (sending) return;
       sending = true;
+      if (purposeSet) purposeSet.disabled = true;   /* the choice cannot change mid-send */
 
       var sendBtn = form.querySelector('button[type="submit"]');
       var statusEl = form.querySelector('.form-status');
@@ -471,7 +499,18 @@
                 }).then(function () { trackLead('power_automate'); showThanks(false); })
           .catch(function () { mailtoFallback(); });
       });
-    });
+    }
+    form.addEventListener('submit', onSubmit);
+    /* A seller's note must not be picked up as a lead by the other scripts that
+       listen to this form (the CRM's form capture, the analytics submit count).
+       This runs before them, stops them for sellers only, and sends the note. */
+    document.addEventListener('submit', function (e) {
+      if (e.target !== form) return;
+      applyPurpose();
+      if (!isVendor) return;
+      e.stopImmediatePropagation();
+      onSubmit(e);
+    }, true);
   }
 
   /* ---------- First-touch attribution (for CRM lead records) ---------- */
