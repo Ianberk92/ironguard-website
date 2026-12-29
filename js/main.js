@@ -269,6 +269,11 @@
          Spam (honeypot/too-fast) gets the same thank-you without a send.
          If the endpoint is unreachable, fall back to the mailto draft so
          no inquiry is ever silently dropped. */
+      /* CHECK_ENDPOINT is a small Cloudflare Worker that confirms the bot-check
+         token, labels the inquiry verified or unverified, and passes it to the
+         flow. If it cannot be reached or answers with an error, the inquiry goes
+         straight to the flow as before, labelled so. */
+      var CHECK_ENDPOINT = 'https://ironguard-contact.ian-berkowitz.workers.dev/';
       var ENDPOINT = 'https://default579ee38616f74687a68658259001b2.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/35676cc09af445cc99e87d829a618ee4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXwfeCbA_oX56ZxP-PLXvHfeexLxeQKATzv-wOsykPY';
 
       function showThanks(viaEmailDraft) {
@@ -358,28 +363,34 @@
          reached does the visitor get the email draft. */
       withBotCheck(function (token, why) {
         identifyInHubSpot();
-        var payload = JSON.stringify({
+        function build(text) {
+          return JSON.stringify({
             name: name, email: email, size: size,
-            driver: driver, details: details, page: location.pathname,
+            driver: driver, details: text, page: location.pathname,
             attribution: (function () {
               try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
               catch (e) { return {}; }
             })(),
             turnstileToken: token || '',
             botCheck: token ? 'token' : (why || 'none')
-        });
+          });
+        }
         /* keepalive lets the send finish if the visitor leaves, but browsers
            refuse it for bodies over about 64 KB, so long messages go without it */
-        var small = true;
-        try { small = new Blob([payload]).size < 60000; } catch (e5) { small = payload.length < 20000; }
-        fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          keepalive: small,
-          body: payload
-        }).then(function (res) {
-          if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
-        }).catch(function () { mailtoFallback(); });
+        function post(url, payload, ms) {
+          var small = true;
+          try { small = new Blob([payload]).size < 60000; } catch (e5) { small = payload.length < 20000; }
+          var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: small, body: payload };
+          try { if (ms && window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(ms); } catch (e6) {}
+          return fetch(url, opts).then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res; });
+        }
+        var first = CHECK_ENDPOINT
+          ? post(CHECK_ENDPOINT, build(details), 12000)
+          : Promise.reject(new Error('no check'));
+        first.catch(function () {
+          return post(ENDPOINT, build('[Unverified: check service not reached] ' + details));
+                }).then(function () { trackLead('power_automate'); showThanks(false); })
+          .catch(function () { mailtoFallback(); });
       });
     });
   }
