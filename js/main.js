@@ -205,12 +205,16 @@
     function withBotCheck(done) {
       if (!TURNSTILE_SITEKEY) { done('', 'off'); return; }
       loadBotCheck();
-      var waited = 0;
+      var waited = 0, finished = false;
+      function finish(token, why) { if (finished) return; finished = true; done(token, why); }
+      /* A visitor who leaves during the short wait still has the inquiry sent */
+      window.addEventListener('pagehide', function () { finish(ts.token, ts.token ? '' : 'left'); });
       (function poll() {
-        if (ts.token) { done(ts.token, ''); return; }
-        if (ts.failed) { done('', 'failed'); return; }
-        if (ts.interactive) { done('', 'interactive'); return; }
-        if (waited >= 1500) { done('', 'timeout'); return; }
+        if (finished) return;
+        if (ts.token) { finish(ts.token, ''); return; }
+        if (ts.failed) { finish('', 'failed'); return; }
+        if (ts.interactive) { finish('', 'interactive'); return; }
+        if (waited >= 1500) { finish('', 'timeout'); return; }
         waited += 150;
         setTimeout(poll, 150);
       })();
@@ -268,6 +272,7 @@
       var ENDPOINT = 'https://default579ee38616f74687a68658259001b2.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/35676cc09af445cc99e87d829a618ee4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXwfeCbA_oX56ZxP-PLXvHfeexLxeQKATzv-wOsykPY';
 
       function showThanks(viaEmailDraft) {
+        try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         var prefix = document.querySelector('.article-body') ? '../' : '';
         form.innerHTML =
           '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
@@ -352,13 +357,8 @@
          flow can flag it instead of dropping it. Only if the flow cannot be
          reached does the visitor get the email draft. */
       withBotCheck(function (token, why) {
-        try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         identifyInHubSpot();
-        fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          keepalive: true,
-          body: JSON.stringify({
+        var payload = JSON.stringify({
             name: name, email: email, size: size,
             driver: driver, details: details, page: location.pathname,
             attribution: (function () {
@@ -367,7 +367,16 @@
             })(),
             turnstileToken: token || '',
             botCheck: token ? 'token' : (why || 'none')
-          })
+        });
+        /* keepalive lets the send finish if the visitor leaves, but browsers
+           refuse it for bodies over about 64 KB, so long messages go without it */
+        var small = true;
+        try { small = new Blob([payload]).size < 60000; } catch (e5) { small = payload.length < 20000; }
+        fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: small,
+          body: payload
         }).then(function (res) {
           if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
         }).catch(function () { mailtoFallback(); });
