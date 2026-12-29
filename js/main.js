@@ -152,11 +152,14 @@
        made straight to its address. TURNSTILE_SITEKEY is the public site key
        (the secret key lives only in the flow). With an empty key the form
        works as before.
-       Rule: the check never stops an inquiry. If it cannot load, fails or is
-       not finished, the inquiry is still sent, marked with the reason, and
-       the flow decides what to do with it. */
+       Rule: the check never stops or delays an inquiry beyond a moment. The
+       inquiry is sent when the visitor presses the button, with the token if
+       there is one and with the reason if there is not, and the flow decides
+       what to do with it. Cloudflare may show its own box above the button;
+       ticking it is optional. */
     var TURNSTILE_SITEKEY = '0x4AAAAAAHG6wvUK2B-ZsfGg';
-    var ts = { requested: false, failed: false, token: '', interactive: false, pending: null, box: null };
+    var ts = { requested: false, failed: false, token: '', interactive: false, widget: null };
+    var sending = false;
 
     function loadBotCheck() {
       if (!TURNSTILE_SITEKEY || ts.requested) return;
@@ -166,20 +169,16 @@
       var box = document.createElement('div');
       box.className = 'form-check';
       submit.parentNode.insertBefore(box, submit);
-      ts.box = box;
       window.igTurnstileReady = function () {
         try {
-          window.turnstile.render(box, {
+          ts.widget = window.turnstile.render(box, {
             sitekey: TURNSTILE_SITEKEY,
             action: 'contact',
             theme: 'dark',
             /* 'flexible' needs 300px; on narrower forms use the compact box */
             size: box.clientWidth && box.clientWidth < 300 ? 'compact' : 'flexible',
             appearance: 'interaction-only',
-            callback: function (token) {
-              ts.token = token; ts.failed = false; ts.interactive = false;
-              if (ts.pending) { var go = ts.pending; ts.pending = null; go(); }
-            },
+            callback: function (token) { ts.token = token; ts.failed = false; ts.interactive = false; },
             'before-interactive-callback': function () { ts.interactive = true; },
             'after-interactive-callback': function () { ts.interactive = false; },
             'expired-callback': function () { ts.token = ''; },
@@ -199,9 +198,10 @@
        nobody uses the form make no request to Cloudflare. */
     form.addEventListener('focusin', loadBotCheck);
 
-    /* Calls done(token, why). token is '' when there is none; why says so:
+    /* Calls done(token, why) at once when the answer is known, and otherwise
+       after at most 1.5 seconds. token is '' when there is none; why says so:
        'off' (no key), 'failed' (could not load or errored), 'interactive'
-       (Cloudflare is showing its box and waits for the visitor), 'timeout'. */
+       (Cloudflare showed its box and it was not ticked), 'timeout'. */
     function withBotCheck(done) {
       if (!TURNSTILE_SITEKEY) { done('', 'off'); return; }
       loadBotCheck();
@@ -210,9 +210,9 @@
         if (ts.token) { done(ts.token, ''); return; }
         if (ts.failed) { done('', 'failed'); return; }
         if (ts.interactive) { done('', 'interactive'); return; }
-        if (waited >= 5000) { done('', 'timeout'); return; }
-        waited += 250;
-        setTimeout(poll, 250);
+        if (waited >= 1500) { done('', 'timeout'); return; }
+        waited += 150;
+        setTimeout(poll, 150);
       })();
     }
 
@@ -239,8 +239,6 @@
         return;
       }
 
-      /* Read by a function so the values can be read again at the moment of
-         sending (a visitor may keep typing while the check finishes). */
       var name, email, size, driver, details, interest;
       function collect() {
         name = form.querySelector('#f-name').value.trim();
@@ -341,26 +339,25 @@
       }
 
       if (isSpam) { showThanks(false); return; }
+      if (sending) return;
+      sending = true;
 
       var sendBtn = form.querySelector('button[type="submit"]');
       var statusEl = form.querySelector('.form-status');
-      function say(text) { if (statusEl) statusEl.textContent = text; }
-      var sent = false;
+      if (sendBtn) sendBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Sending\u2026';
 
-      /* The inquiry always goes to the flow. Without a token it carries the
-         reason, so the flow can flag it instead of dropping it. Only if the
-         flow cannot be reached does the visitor get the email draft. */
-      function send(token, why) {
-        if (sent) return;
-        sent = true;
-        ts.pending = null;
-        if (sendBtn) sendBtn.disabled = true;
-        say('Sending\u2026');
-        collect();
+      /* The inquiry always goes to the flow, with the values as they were when
+         the button was pressed. Without a token it carries the reason, so the
+         flow can flag it instead of dropping it. Only if the flow cannot be
+         reached does the visitor get the email draft. */
+      withBotCheck(function (token, why) {
+        try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         identifyInHubSpot();
         fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
           body: JSON.stringify({
             name: name, email: email, size: size,
             driver: driver, details: details, page: location.pathname,
@@ -374,25 +371,6 @@
         }).then(function (res) {
           if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
         }).catch(function () { mailtoFallback(); });
-      }
-
-      /* A second press while Cloudflare's box is still waiting: send anyway. */
-      if (ts.pending) { send('', 'interactive'); return; }
-
-      if (sendBtn) sendBtn.disabled = true;
-      say('Sending\u2026');
-
-      withBotCheck(function (token, why) {
-        if (token || why !== 'interactive') { send(token, why); return; }
-        /* Cloudflare is showing its box. Ask for the tick; the inquiry goes
-           the moment it is ticked, or on the next press of the button. */
-        ts.pending = function () { send(ts.token, ''); };
-        if (sendBtn) sendBtn.disabled = false;
-        say('One quick check: tick the box above the button and your message will send.');
-        if (ts.box) {
-          /* Put keyboard focus on the box's wrapper, so one Tab reaches the tick */
-          try { ts.box.setAttribute('tabindex', '-1'); ts.box.focus(); ts.box.scrollIntoView({ block: 'center' }); } catch (e4) {}
-        }
       });
     });
   }
