@@ -532,21 +532,21 @@
   } catch (e) { /* storage blocked: attribution is best-effort */ }
 
   /* ---------- Phone bottom bar: step aside while the page's own buttons show ----------
-     The bar repeats "Book a Meeting". While a block of the page's own action
-     buttons that includes the booking button is on screen (the hero, the
-     closing call to action), the bar is tucked away so it neither doubles
-     that button nor covers the one beneath. Blocks without a booking button
-     are not watched, so a booking route is always on screen. */
+     While a block of the page's own action buttons is on screen (the hero,
+     the closing call to action), the bar is tucked away so it neither doubles
+     "Book a Meeting" nor covers the button beneath. On the two pages whose
+     hero has no booking button, booking is in the menu while the hero shows. */
   var stickyBar = document.querySelector('.sticky-bar');
-  var actionBlocks = [].filter.call(document.querySelectorAll('.hero-actions'), function (el) {
-    return !!el.querySelector('a[href*="bookings.cloud.microsoft"]');
-  });
+  var actionBlocks = [].slice.call(document.querySelectorAll('.hero-actions'));
   if (stickyBar && actionBlocks.length && 'IntersectionObserver' in window) {
     var seen = [];
     var first = true;
     var placeBar = function () {
-      /* never tuck the bar away from under keyboard focus */
-      var away = seen.length > 0 && !stickyBar.contains(document.activeElement);
+      /* never tuck the bar away from under keyboard focus (a tap or click does not count) */
+      var keyboardFocus = false;
+      try { keyboardFocus = !!stickyBar.querySelector(':focus-visible'); }
+      catch (e) { keyboardFocus = stickyBar.contains(document.activeElement); }
+      var away = seen.length > 0 && !keyboardFocus;
       stickyBar.classList.toggle('is-away', away);
     };
     var barObserver = new IntersectionObserver(function (entries) {
