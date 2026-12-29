@@ -144,6 +144,66 @@
 
     var loadedAt = Date.now();
 
+    /* ---------- Bot check (Cloudflare Turnstile) ----------
+       The site is static, so the address the form posts to is public, and the
+       hidden-field and timing checks only stop bots that use this page.
+       Turnstile gives each visitor a one-time token that is sent with the
+       inquiry. The flow that receives the inquiry confirms the token with
+       Cloudflare before any email goes out; until the flow does that, the token
+       is sent and ignored. TURNSTILE_SITEKEY is the public site key (the secret
+       key lives only in the flow). With an empty key the form works as before.
+       If the check cannot load or never finishes, the visitor gets the email
+       draft, so no inquiry is lost. */
+    var TURNSTILE_SITEKEY = '0x4AAAAAAHG6wvUK2B-ZsfGg';
+    var ts = { requested: false, failed: false, token: '', askedOnce: false };
+
+    function loadBotCheck() {
+      if (!TURNSTILE_SITEKEY || ts.requested) return;
+      ts.requested = true;
+      var submit = form.querySelector('button[type="submit"]');
+      if (!submit) { ts.failed = true; return; }
+      var box = document.createElement('div');
+      box.className = 'form-check';
+      submit.parentNode.insertBefore(box, submit);
+      window.igTurnstileReady = function () {
+        try {
+          window.turnstile.render(box, {
+            sitekey: TURNSTILE_SITEKEY,
+            action: 'contact',
+            theme: 'dark',
+            size: 'flexible',
+            appearance: 'interaction-only',
+            callback: function (token) { ts.token = token; },
+            'expired-callback': function () { ts.token = ''; },
+            'error-callback': function () { ts.token = ''; ts.failed = true; return true; }
+          });
+        } catch (err) { ts.failed = true; }
+      };
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=igTurnstileReady';
+      s.async = true;
+      s.onerror = function () { ts.failed = true; };
+      document.head.appendChild(s);
+    }
+
+    /* Load the check only when the visitor starts on the form, so pages where
+       nobody uses the form make no request to Cloudflare. */
+    form.addEventListener('focusin', loadBotCheck);
+
+    /* Calls done(token) once a token exists, done('') when the check is off,
+       or done(null) when there is no token after a short wait. */
+    function withBotCheck(done) {
+      if (!TURNSTILE_SITEKEY) { done(''); return; }
+      loadBotCheck();
+      var waited = 0;
+      (function poll() {
+        if (ts.token) { done(ts.token); return; }
+        if (ts.failed || waited >= 6000) { done(null); return; }
+        waited += 250;
+        setTimeout(poll, 250);
+      })();
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
 
@@ -263,22 +323,50 @@
       }
 
       if (isSpam) { showThanks(false); return; }
-      identifyInHubSpot();
 
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name, email: email, size: size,
-          driver: driver, details: details, page: location.pathname,
-          attribution: (function () {
-            try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
-            catch (e) { return {}; }
-          })()
-        })
-      }).then(function (res) {
-        if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
-      }).catch(function () { mailtoFallback(); });
+      var sendBtn = form.querySelector('button[type="submit"]');
+      var statusEl = form.querySelector('.form-status');
+      if (sendBtn) sendBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Sending\u2026';
+
+      withBotCheck(function (token) {
+        if (token === null) {
+          /* No token. If the check loaded and is waiting on the visitor, ask
+             once. If it could not load (blocked, offline) or is still missing
+             on the second try, open the email draft instead. */
+          if (!ts.failed && !ts.askedOnce) {
+            ts.askedOnce = true;
+            if (sendBtn) sendBtn.disabled = false;
+            if (statusEl) {
+              statusEl.textContent = 'One quick check: tick the box above the button, then press it again.';
+              statusEl.focus();
+            }
+            return;
+          }
+          identifyInHubSpot();
+          mailtoFallback();
+          return;
+        }
+
+        identifyInHubSpot();
+
+        fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name, email: email, size: size,
+            driver: driver, details: details, page: location.pathname,
+            attribution: (function () {
+              try { return JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); }
+              catch (e) { return {}; }
+            })(),
+            turnstileToken: token,
+            website: honeypot ? honeypot.value : ''
+          })
+        }).then(function (res) {
+          if (res.ok) { trackLead('power_automate'); showThanks(false); } else { mailtoFallback(); }
+        }).catch(function () { mailtoFallback(); });
+      });
     });
   }
 

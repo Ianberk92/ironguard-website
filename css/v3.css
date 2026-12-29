@@ -462,6 +462,8 @@ form#plan-form { background: rgba(255,255,255,.04); border: 1px solid var(--line
 .form-field.invalid .error-msg { display: block; }
 .form-field.invalid input, .form-field.invalid select { border-color: var(--forge-2); }
 .form-status { margin: 12px 0 0; font-size: 14px; }
+.form-check { margin: 4px 0 16px; }
+.form-check:empty { margin: 0; }
 form#plan-form .btn { width: 100%; justify-content: center; }
 form#plan-form h3 { color: #fff !important; }
 form#plan-form p { color: #C9D1DA !important; }
