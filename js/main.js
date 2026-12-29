@@ -142,6 +142,50 @@
       });
     });
 
+    /* ---------- Who is writing: a prospect or a seller ----------
+       One choice at the top of the form, preselected for a prospect, so a
+       real inquiry costs no extra click. Someone offering a product or service
+       can say so: their note is labelled "[Vendor offer]", is not counted as a
+       lead and is not sent to the CRM. The promise to reply within one
+       business day is for prospects, so it is hidden for sellers. */
+    var isVendor = false;
+    (function () {
+      var proof = form.querySelector('.form-proof');
+      var set = document.createElement('fieldset');
+      set.className = 'form-purpose';
+      set.innerHTML =
+        '<legend>I am writing about</legend>' +
+        '<div class="form-purpose-options">' +
+        '<label><input type="radio" name="purpose" value="support" checked><span>IT support for my company</span></label>' +
+        '<label><input type="radio" name="purpose" value="vendor"><span>A product or service I offer</span></label>' +
+        '</div>' +
+        '<p class="form-purpose-note" role="status"></p>';
+      if (proof && proof.parentNode === form) form.insertBefore(set, proof.nextSibling);
+      else form.insertBefore(set, form.firstChild);
+      var note = set.querySelector('.form-purpose-note');
+      var size = form.querySelector('#f-size');
+      var driver = form.querySelector('#f-driver');
+      var detailsLabel = form.querySelector('label[for="f-details"]');
+      var detailsLabelHtml = detailsLabel ? detailsLabel.innerHTML : '';
+      function wrapOf(el) { return el ? el.closest('.form-field') : null; }
+      function apply() {
+        var picked = set.querySelector('input[name="purpose"]:checked');
+        isVendor = !!picked && picked.value === 'vendor';
+        if (proof) proof.hidden = isVendor;
+        [size, driver].forEach(function (el) {
+          var w = wrapOf(el);
+          if (w) { w.hidden = isVendor; w.classList.remove('invalid'); }
+        });
+        if (size) size.required = !isVendor;
+        if (detailsLabel) detailsLabel.innerHTML = isVendor ? 'What are you offering?' : detailsLabelHtml;
+        note.textContent = isVendor
+          ? 'Thanks for saying so. Offers from vendors and partners go to a separate queue. We read them and reply when there is a fit.'
+          : '';
+      }
+      set.addEventListener('change', apply);
+      apply();
+    })();
+
     var loadedAt = Date.now();
 
     /* ---------- Bot check (Cloudflare Turnstile) ----------
@@ -231,6 +275,7 @@
       var allValid = true;
       var firstInvalid = null;
       form.querySelectorAll('input:not([name="website"]), select, textarea').forEach(function (input) {
+        if (input.closest('[hidden]')) return;   /* fields hidden for sellers are not required */
         if (!validateField(input)) {
           allValid = false;
           if (!firstInvalid) firstInvalid = input;
@@ -246,13 +291,14 @@
       function collect() {
         name = form.querySelector('#f-name').value.trim();
         email = form.querySelector('#f-email').value.trim();
-        size = form.querySelector('#f-size') ? form.querySelector('#f-size').value : '';
-        driver = form.querySelector('#f-driver') ? form.querySelector('#f-driver').value : '';
+        size = (!isVendor && form.querySelector('#f-size')) ? form.querySelector('#f-size').value : '';
+        driver = (!isVendor && form.querySelector('#f-driver')) ? form.querySelector('#f-driver').value : '';
         details = form.querySelector('#f-details') ? form.querySelector('#f-details').value.trim() : '';
         /* Campaign landing pages mark what the visitor asked for (data-interest).
            It travels in the details text so the existing email flow needs no change. */
         interest = form.getAttribute('data-interest') || '';
         if (interest) { details = '[Interest: ' + interest + '] ' + details; }
+        if (isVendor) { details = '[Vendor offer] ' + details; }
         /* Carry the first-touch source in the same text, so the inquiry email
            (and anything that reads it) knows which campaign produced the lead. */
         try {
@@ -278,6 +324,17 @@
       function showThanks(viaEmailDraft) {
         try { if (ts.widget !== null && window.turnstile) window.turnstile.remove(ts.widget); } catch (e4) {}
         var prefix = document.querySelector('.article-body') ? '../' : '';
+        if (isVendor) {
+          form.innerHTML =
+            '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
+            (name ? ', ' + name.split(' ')[0] : '') + '.</h3>' +
+            '<p style="color: #ccd3d9;">' + (viaEmailDraft
+              ? 'Your email draft is open and ready to send. '
+              : 'Your note is in. ') +
+            'Offers from vendors and partners go to a separate queue. We read them and reply when there is a fit.</p>';
+          form.setAttribute('aria-live', 'polite');
+          return;
+        }
         form.innerHTML =
           '<h3 style="color: var(--white); font-family: var(--font-head); font-size: 22px; margin-bottom: 12px;">Got it' +
           (name ? ', ' + name.split(' ')[0] : '') + '.</h3>' +
@@ -291,6 +348,11 @@
       }
 
       function trackLead(method) {
+        /* a seller's note is not a lead: one plain event, no lead or Ads conversion */
+        if (isVendor) {
+          if (typeof window.gtag === 'function') window.gtag('event', 'vendor_offer', { page: location.pathname });
+          return;
+        }
         /* GA4 form_submit + Google Ads "Submit lead form" conversion.
            This is the ONLY place the Ads lead conversion is sent.
            Never called on the spam path — only real submissions count. */
@@ -326,6 +388,7 @@
       /* Tell HubSpot who this visitor is, so the inquiry is tied to their page
          history. Real submissions only; no-op if the HubSpot script is absent. */
       function identifyInHubSpot() {
+        if (isVendor) return;   /* sellers are not added to the CRM as leads */
         try {
           var attr = {};
           try { attr = JSON.parse(sessionStorage.getItem('ig_attr') || '{}'); } catch (e2) {}
